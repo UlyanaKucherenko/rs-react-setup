@@ -1,21 +1,81 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { MainSection } from './components/MainSection/MainSection';
 import { SearchBar } from './components/SearchBar/SearchBar';
 import { SavedLocations } from './components/SavedLocations/SavedLocations';
-import type { Units } from './types/weather';
+import { getCityCoordinates, getWeather } from './api';
+import type { Units, Status, WeatherData } from './types/weather';
 import './App.css';
 
 export function App() {
   const [units, setUnits] = useState<Units>('metric');
+  const [searchParams, setSearchParams] = useState<{ city: string }>({ city: '' });
+  const [cityName, setCityName] = useState<string>('');
+
+  const [status, setStatus] = useState<Status>('idle');
+  const [weather, setWeather] = useState<WeatherData | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!searchParams.city) return;
+
+    const controller = new AbortController();
+    const signal = controller.signal;
+
+    async function fetchWeather() {
+      try {
+        setWeather(null);
+        setError(null);
+        setStatus('loading');
+        const coordinates = await getCityCoordinates(searchParams.city, signal);
+
+        if (!coordinates) {
+          setError('City not found');
+          setStatus('error');
+          return;
+        }
+
+        const { name, latitude, longitude } = coordinates;
+        setCityName(name);
+
+        const weatherCity = await getWeather(latitude, longitude, signal);
+
+        setWeather(weatherCity);
+        setStatus('success');
+      } catch (err) {
+        if (err instanceof Error && err.name === 'AbortError') {
+          return;
+        }
+
+        setError('Error fetching weather');
+        setStatus('error');
+      }
+    }
+
+    fetchWeather();
+
+    return () => {
+      controller.abort();
+    };
+  }, [searchParams]);
 
   return (
     <>
       <header>
         <h1>Weather Dashboard</h1>
-        <SearchBar units={units} onUnitChange={setUnits} onSearch={(city) => console.log(city)} />
+        <SearchBar
+          units={units}
+          onUnitChange={setUnits}
+          onSearch={(city: string) => setSearchParams({ city })}
+        />
       </header>
       <main>
-        <MainSection />
+        <MainSection
+          cityName={cityName}
+          units={units}
+          weatherCity={weather}
+          status={status}
+          error={error}
+        />
         <SavedLocations />
       </main>
     </>
