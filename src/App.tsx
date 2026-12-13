@@ -8,7 +8,10 @@ import './App.css';
 
 export function App() {
   const [units, setUnits] = useState<Units>('metric');
-  const [searchParams, setSearchParams] = useState<{ city: string }>({ city: '' });
+  const [searchParams, setSearchParams] = useState<{ city: string; units: Units }>({
+    city: '',
+    units: 'metric',
+  });
   const [cityName, setCityName] = useState<string>('');
 
   const [status, setStatus] = useState<Status>('idle');
@@ -37,7 +40,7 @@ export function App() {
         const { name, latitude, longitude } = coordinates;
         setCityName(name);
 
-        const weatherCity = await getWeather(latitude, longitude, signal);
+        const weatherCity = await getWeather(latitude, longitude, searchParams.units, signal);
 
         setWeather(weatherCity);
         setStatus('success');
@@ -65,13 +68,13 @@ export function App() {
         <SearchBar
           units={units}
           onUnitChange={setUnits}
-          onSearch={(city: string) => setSearchParams({ city })}
+          onSearch={(city: string) => setSearchParams({ city, units })}
         />
       </header>
       <main>
         <MainSection
           cityName={cityName}
-          units={units}
+          units={searchParams.units}
           weatherCity={weather}
           status={status}
           error={error}

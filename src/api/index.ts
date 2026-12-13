@@ -1,6 +1,7 @@
 import type {
   CityCoordinates,
   GeocodingResponse,
+  Units,
   WeatherData,
   WeatherResponse,
 } from '../types/weather';
@@ -35,13 +36,14 @@ export async function getCityCoordinates(
 export async function getWeather(
   latitude: number,
   longitude: number,
+  units: Units,
   signal: AbortSignal,
 ): Promise<WeatherData> {
   const params = new URLSearchParams({
     latitude: String(latitude),
     longitude: String(longitude),
     current: 'temperature_2m,weather_code',
-    temperature_unit: 'celsius',
+    temperature_unit: units === 'metric' ? 'celsius' : 'fahrenheit',
   });
 
   const response = await fetch(`${WEATHER_URL}?${params}`, {
@@ -54,8 +56,12 @@ export async function getWeather(
 
   const data: WeatherResponse = await response.json();
 
+  const temperature = data.current.temperature_2m;
+
+  const tempC = units === 'imperial' ? ((temperature - 32) * 5) / 9 : temperature;
+
   return {
-    tempC: data.current.temperature_2m,
+    tempC,
     code: data.current.weather_code,
     fetchedAt: Date.now(),
   };
