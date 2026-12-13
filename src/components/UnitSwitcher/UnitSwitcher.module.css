@@ -1,0 +1,30 @@
+.unitsSwitcher {
+  display: flex;
+  align-items: center;
+  padding: 4px;
+  gap: 2px;
+  max-width: 90px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.44);
+  backdrop-filter: blur(12px);
+}
+
+.unitsSwitcher button {
+  border: none;
+  transition: all 0.2s ease;
+  min-width: 44px;
+  min-height: 38px;
+  border-radius: 10px;
+  color: #3f4b55;
+  font-size: 13px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.unitsSwitcher button.active {
+  color: white;
+  background: #5a3dff;
+  box-shadow: 0 4px 12px rgba(69, 43, 224, 0.24);
+  font-weight: 600;
+}

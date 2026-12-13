@@ -1,0 +1,62 @@
+.wrapper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: relative;
+  min-width: 200px;
+}
+
+.wrapper img {
+  display: block;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  position: absolute;
+  left: 10px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.input {
+  position: relative;
+  width: 100%;
+  padding: 12px 36px;
+  font-size: 16px;
+  color: #1e293b;
+  background-color: #ffffff;
+  border: 1px solid #dbe2ea;
+  border-radius: 12px;
+  outline: none;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.input::placeholder {
+  color: #94a3b8;
+}
+
+.input:hover {
+  border-color: #94a3b8;
+}
+
+.input:focus {
+  border-color: #5a3dff;
+  box-shadow: 0 0 0 3px rgba(69, 43, 224, 0.15);
+}
+
+.clearButton {
+  border: none;
+  background: transparent;
+  color: #5a3dff;
+  font-size: 24px;
+  cursor: pointer;
+  padding: 4px;
+  line-height: 1;
+  position: absolute;
+  right: 10px;
+}
+
+.clearButton:hover {
+  color: #3f25d9;
+}
