@@ -208,3 +208,19 @@
 - **Decision & justification:** guard `setItem` — "so the app doesn't crash if the browser forbids writing or storage is full."
 - **Concepts explained:** lazy initialization — student's explanation: the initializer runs only once; passing `getLocalStorage(...)` directly would read storage on every render although only the first result is used.
 - **TODO:** `loading` reset applies even without `weather` (ADD always adds weather) — accepted; `max-lines-per-function` warnings in `App`/`SavedLocationItem` → custom-hook decision.
+
+## 2026-12-14 — Stage 5 (cont.): custom hook boundary for search
+
+- **Did:** decided to extract the search flow from `App` into `useWeatherSearch(searchParams)`; not implemented yet.
+- **Options considered:** candidates — search effect in `App` / saved-locations reducer + persistence / per-item refetch in `SavedLocationItem` / extract nothing; hook shapes — `useFetch(url)` / `useAsync(fn)` / `useWeatherSearch(searchParams)`. Criteria: reuse, testability in isolation, cohesion (clear input → output), cost of an extra layer. Reading: `docs/hooks.md` → _Custom Hooks_.
+- **Decision & justification:** `useWeatherSearch(searchParams)` → `{ status, error, searchResult }` — "App becomes cleaner and is responsible for app state, not API request details." First idea was `useFetch(url)` for reuse; student found that the search is a chain of two requests (coordinates → weather), so one URL can't be known up front and App would have to merge two statuses.
+- **Concepts explained:** a custom hook's boundary is defined by its input → output; a generic hook doesn't fit a dependent request chain.
+- **TODO:** saved-locations logic and per-item refetch stay inline for now; `max-lines-per-function` warning in `SavedLocationItem` remains.
+
+## 2026-12-14 — Stage 5 (cont.): useWeatherSearch implemented & repeat search
+
+- **Did:** moved `status` / `error` / `searchResult` state and the search effect from `App` into `src/hooks/useWeatherSearch.ts`; `App` now calls `useWeatherSearch(searchParams)` (139 → 87 lines).
+- **Options considered:** effect deps `[searchParams.city, searchParams.units]` (repeat search of the same city does nothing) vs `[searchParams]` (new object per submit re-runs the effect).
+- **Decision & justification:** `[searchParams]` — "the user can press Search to refresh the weather for the same city." Resolves the repeat-search question deferred in Stage 3.
+- **Concepts explained:** `Object.is` compares primitive deps by value, so unchanged `city`/`units` strings don't re-run the effect.
+- **TODO:** `max-lines-per-function` warnings remain in `useWeatherSearch`, `App`, `SavedLocationItem`.

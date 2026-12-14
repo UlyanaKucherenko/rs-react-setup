@@ -1,13 +1,13 @@
-import { useState, useEffect, useReducer, useCallback } from 'react';
+import { useState, useReducer, useCallback } from 'react';
 import { MainSection } from './components/MainSection/MainSection';
 import { SearchBar } from './components/SearchBar/SearchBar';
 import { SavedLocations } from './components/SavedLocations/SavedLocations';
-import { getCityCoordinates, getWeather } from './api';
-import type { Units, Status, SearchResult, WeatherData } from './types/weather';
+import type { Units, WeatherData } from './types/weather';
 import { savedLocationReducer } from './reducers/savedLocation';
 import type { SavedLocation } from './types/savedLocation';
 import { isSameLocation } from './utils/isSameLocation';
 import { getLocalStorage, useLocalStorage } from './hooks/useLocalStorage';
+import { useWeatherSearch } from './hooks/useWeatherSearch';
 import { SAVED_LOCATIONS_KEY } from './constants/storage';
 import './App.css';
 
@@ -18,9 +18,6 @@ export function App() {
     units: 'metric',
   });
 
-  const [status, setStatus] = useState<Status>('idle');
-  const [error, setError] = useState<string | null>(null);
-  const [searchResult, setSearchResult] = useState<SearchResult | null>(null);
   const [savedLocations, dispatch] = useReducer(savedLocationReducer, [], () => {
     const locations = getLocalStorage<SavedLocation[]>(SAVED_LOCATIONS_KEY, []);
 
@@ -34,56 +31,7 @@ export function App() {
 
   useLocalStorage(SAVED_LOCATIONS_KEY, savedLocations);
 
-  useEffect(() => {
-    if (!searchParams.city) return;
-
-    const controller = new AbortController();
-    const signal = controller.signal;
-
-    async function fetchWeather() {
-      try {
-        setSearchResult(null);
-        setError(null);
-        setStatus('loading');
-        const coordinates = await getCityCoordinates(searchParams.city, signal);
-
-        if (!coordinates) {
-          setError('City not found');
-          setStatus('error');
-          return;
-        }
-
-        const weatherInfo = await getWeather(
-          coordinates.latitude,
-          coordinates.longitude,
-          searchParams.units,
-          signal,
-        );
-
-        setSearchResult({
-          name: coordinates.name,
-          latitude: coordinates.latitude,
-          longitude: coordinates.longitude,
-          units: searchParams.units,
-          weather: weatherInfo,
-        });
-        setStatus('success');
-      } catch (err) {
-        if (err instanceof Error && err.name === 'AbortError') {
-          return;
-        }
-
-        setError('Error fetching weather');
-        setStatus('error');
-      }
-    }
-
-    fetchWeather();
-
-    return () => {
-      controller.abort();
-    };
-  }, [searchParams]);
+  const { searchResult, status, error } = useWeatherSearch(searchParams);
 
   const isSaved = searchResult
     ? savedLocations.some((location) => isSameLocation(location, searchResult))
