@@ -264,3 +264,11 @@
 - **Decision & justification:** only the request logic, returning `null` — "a missing city is an expected search result, while `throw` is for exceptional situations such as network errors."
 - **Concepts explained:** state setters live inside the hook, so a function outside it can't call them; a plain async function can be tested without React by mocking `getCityCoordinates` / `getWeather`.
 - **TODO:** `App` (87) still over the limit.
+
+## 2026-12-14 — Stage 5 (cont.): App stays as is
+
+- **Did:** tried extracting saved-locations logic into `useSavedLocations`, then reverted; `App` unchanged (87 lines, `max-lines-per-function` warning accepted).
+- **Options considered:** extract search state / saved-locations logic (reducer + persistence + handlers) / markup / leave `App` as is; criteria: what extraction adds (the reducer is already testable on its own), cost of an extra layer, how `App` reads now.
+- **Decision & justification:** leave `App` as is — "App already reads clearly; extraction would add an extra layer."
+- **Concepts explained:** a lint warning doesn't block lint or commits; line limits are a signal to look, not a requirement to split.
+- **TODO:** —

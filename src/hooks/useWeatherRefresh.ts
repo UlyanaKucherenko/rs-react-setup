@@ -34,9 +34,7 @@ export const useWeatherRefresh = ({
           return;
         }
 
-        const message = err instanceof Error ? err.message : 'Failed to update weather';
-
-        onRefreshError(location.id, message);
+        onRefreshError(location.id, "Couldn't update weather");
       }
     }
 

@@ -23,7 +23,7 @@ export function ItemInfo({ location }: ItemInfoProps) {
       <div>
         <h3 className={styles.name}>{location.name}</h3>
         {location.status === 'loading' && <span className={styles.status}>Updating...</span>}
-        {location.status === 'error' && <span className={styles.error}>Update failed</span>}
+        {location.status === 'error' && <span className={styles.error}>{location.error}</span>}
       </div>
     </div>
   );
