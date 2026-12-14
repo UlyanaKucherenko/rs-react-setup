@@ -224,3 +224,35 @@
 - **Decision & justification:** `[searchParams]` — "the user can press Search to refresh the weather for the same city." Resolves the repeat-search question deferred in Stage 3.
 - **Concepts explained:** `Object.is` compares primitive deps by value, so unchanged `city`/`units` strings don't re-run the effect.
 - **TODO:** `max-lines-per-function` warnings remain in `useWeatherSearch`, `App`, `SavedLocationItem`.
+
+## 2026-12-14 — Stage 5 (cont.): custom hook for per-item refetch
+
+- **Did:** decided to extract the refetch effect from `SavedLocationItem` into a custom hook in `src/hooks/`; not implemented yet.
+- **Options considered:** extract logic into a hook / split markup into smaller components / both / leave as is (lint warning only). Reading: `docs/hooks.md` → _Custom Hooks_.
+- **Decision & justification:** logic into a hook — "I want the component to be responsible only for rendering." Signature: input — the location (status, id, coordinates, units) + `onRefreshSuccess` / `onRefreshError`; returns nothing — "the component only tells the parent about the click, and the hook reacts to the status change."
+- **Concepts explained:** a custom hook doesn't have to return anything; state stays in the reducer (single source of truth), the hook only runs the effect.
+- **TODO:** `useWeatherSearch` and `App` still over the `max-lines-per-function` limit.
+
+## 2026-12-14 — Stage 5 (cont.): useWeatherRefresh implemented
+
+- **Did:** moved the per-item refetch effect from `SavedLocationItem` into `src/hooks/useWeatherRefresh.ts` (takes `location`, `onRefreshSuccess`, `onRefreshError`; returns nothing); `SavedLocationItem` 98 → 62 lines, now mostly markup. Behavior unchanged.
+- **Options considered:** — (implements the previous entry's decision).
+- **Decision & justification:** — (see "custom hook for per-item refetch").
+- **Concepts explained:** a hook can be written as `function` or an arrow function — what makes it a hook is the `use` prefix and calling hooks at the top level. Student's explanation of why `useCallback` is still needed: "the effect still depends on these callbacks, so without `useCallback` their new references on every `App` render would run the cleanup and abort other cities' in-flight requests" (the effect then re-runs and sends a duplicate request).
+- **TODO:** `useWeatherSearch` (60), `App` (87), `SavedLocationItem` (62) still over the `max-lines-per-function` limit; consistent hook style (`function` vs arrow).
+
+## 2026-12-14 — Stage 5 (cont.): split SavedLocationItem markup
+
+- **Did:** decided to extract the city info block (icon, name, loading/error status) from `SavedLocationItem` into its own component; not implemented yet.
+- **Options considered:** extract icon / name + status / temperature / buttons; criteria: what the piece does on its own, reuse (icon and temperature formatting are duplicated in `WeatherCard`).
+- **Decision & justification:** city info block (icon + name + status) — "this block shows information about the city separately from the buttons."
+- **Concepts explained:** —
+- **TODO:** temperature formatting (`convertTemperature(...)°` + `C`/`F`) is duplicated in `WeatherCard` and `SavedLocationItem`.
+
+## 2026-12-14 — Stage 5 (cont.): ItemInfo component implemented
+
+- **Did:** extracted the city info block into `src/components/SavedLocationItem/ItemInfo/` (`ItemInfo.tsx` + `ItemInfo.module.css`, nested inside its only parent); `SavedLocationItem` is now under the `max-lines-per-function` limit. CSS split so each module holds only the classes its component uses.
+- **Options considered:** — (implements "split SavedLocationItem markup"); folder: next to other components vs nested inside the parent.
+- **Decision & justification:** nested folder, name `ItemInfo` — chosen by student, no reason given.
+- **Concepts explained:** React passes all props as one object, so `ItemInfo(location: SavedLocation)` typed the props object itself and `<ItemInfo location={...} />` failed type-checking; CSS Modules return `undefined` for a missing class without a TS/lint error.
+- **TODO:** `App` (87) and `useWeatherSearch` (60) still over the limit.
