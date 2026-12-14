@@ -8,9 +8,9 @@
   min-height: 46px;
   padding: 0 22px;
   border: none;
-  border-radius: 14px;
-  background: #17202a;
-  color: #fff;
+  border-radius: var(--radius-control);
+  background: var(--color-heading);
+  color: var(--color-card);
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
@@ -20,7 +20,7 @@
 }
 
 .btnSearch:hover {
-  background: #2b3948;
+  background: var(--color-text-secondary);
 }
 
 .btnSearch:active {
