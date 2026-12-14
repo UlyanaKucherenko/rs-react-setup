@@ -1,9 +1,9 @@
-import { useState, useEffect, useReducer } from 'react';
+import { useState, useEffect, useReducer, useCallback } from 'react';
 import { MainSection } from './components/MainSection/MainSection';
 import { SearchBar } from './components/SearchBar/SearchBar';
 import { SavedLocations } from './components/SavedLocations/SavedLocations';
 import { getCityCoordinates, getWeather } from './api';
-import type { Units, Status, SearchResult } from './types/weather';
+import type { Units, Status, SearchResult, WeatherData } from './types/weather';
 import { savedLocationReducer } from './reducers/savedLocation';
 import type { SavedLocation } from './types/savedLocation';
 import { isSameLocation } from './utils/isSameLocation';
@@ -97,6 +97,18 @@ export function App() {
     dispatch({ type: 'REMOVE', id });
   };
 
+  const handleRefresh = (id: string) => {
+    dispatch({ type: 'REFRESH_START', id });
+  };
+
+  const handleRefreshSuccess = useCallback((id: string, weather: WeatherData) => {
+    dispatch({ type: 'REFRESH_SUCCESS', id, weather });
+  }, []);
+
+  const handleRefreshError = useCallback((id: string, message: string) => {
+    dispatch({ type: 'REFRESH_ERROR', id, error: message });
+  }, []);
+
   return (
     <div className="container">
       <header className="header">
@@ -115,7 +127,13 @@ export function App() {
           onAdd={handleAdd}
           isSaved={isSaved}
         />
-        <SavedLocations locations={savedLocations} onRemove={handleRemove} onRefresh={() => {}} />
+        <SavedLocations
+          locations={savedLocations}
+          onRemove={handleRemove}
+          onRefresh={handleRefresh}
+          onRefreshSuccess={handleRefreshSuccess}
+          onRefreshError={handleRefreshError}
+        />
       </main>
     </div>
   );
