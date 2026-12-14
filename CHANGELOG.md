@@ -256,3 +256,11 @@
 - **Decision & justification:** nested folder, name `ItemInfo` — chosen by student, no reason given.
 - **Concepts explained:** React passes all props as one object, so `ItemInfo(location: SavedLocation)` typed the props object itself and `<ItemInfo location={...} />` failed type-checking; CSS Modules return `undefined` for a missing class without a TS/lint error.
 - **TODO:** `App` (87) and `useWeatherSearch` (60) still over the limit.
+
+## 2026-12-14 — Stage 5 (cont.): request logic out of useWeatherSearch
+
+- **Did:** extracted the coordinates → weather → result chain into `src/services/fetchCityWeather.ts` (`(city, units, signal) → Promise<SearchResult | null>`, no React); `useWeatherSearch` keeps only state, abort and status transitions and is now under the `max-lines-per-function` limit. Guard changed to `searchParams.city.trim()` — a whitespace-only city no longer triggers a search.
+- **Options considered:** move the whole `fetchWeather` out (it calls `set…` from the hook's `useState`) vs move only the non-React request logic; "city not found" signalled by returning `null` vs `throw`.
+- **Decision & justification:** only the request logic, returning `null` — "a missing city is an expected search result, while `throw` is for exceptional situations such as network errors."
+- **Concepts explained:** state setters live inside the hook, so a function outside it can't call them; a plain async function can be tested without React by mocking `getCityCoordinates` / `getWeather`.
+- **TODO:** `App` (87) still over the limit.

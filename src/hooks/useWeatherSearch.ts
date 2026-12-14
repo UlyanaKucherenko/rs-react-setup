@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
-import { getCityCoordinates, getWeather } from '../api';
 import type { Status, SearchResult, Units } from '../types/weather';
+import { fetchCityWeather } from '../services/fetchCityWeather';
 
 interface SearchParams {
   city: string;
@@ -16,7 +16,6 @@ export const useWeatherSearch = (searchParams: SearchParams) => {
     if (!searchParams.city) return;
 
     const controller = new AbortController();
-    const signal = controller.signal;
 
     async function fetchWeather() {
       try {
@@ -24,34 +23,22 @@ export const useWeatherSearch = (searchParams: SearchParams) => {
         setError(null);
         setStatus('loading');
 
-        const coordinates = await getCityCoordinates(searchParams.city, signal);
+        const result = await fetchCityWeather(
+          searchParams.city,
+          searchParams.units,
+          controller.signal,
+        );
 
-        if (!coordinates) {
+        if (!result) {
           setError('City not found');
           setStatus('error');
           return;
         }
 
-        const weatherInfo = await getWeather(
-          coordinates.latitude,
-          coordinates.longitude,
-          searchParams.units,
-          signal,
-        );
-
-        setSearchResult({
-          name: coordinates.name,
-          latitude: coordinates.latitude,
-          longitude: coordinates.longitude,
-          units: searchParams.units,
-          weather: weatherInfo,
-        });
-
+        setSearchResult(result);
         setStatus('success');
       } catch (err) {
-        if (err instanceof Error && err.name === 'AbortError') {
-          return;
-        }
+        if (err instanceof Error && err.name === 'AbortError') return;
 
         setError('Error fetching weather');
         setStatus('error');
@@ -60,9 +47,7 @@ export const useWeatherSearch = (searchParams: SearchParams) => {
 
     fetchWeather();
 
-    return () => {
-      controller.abort();
-    };
+    return () => controller.abort();
   }, [searchParams]);
 
   return { searchResult, status, error };
