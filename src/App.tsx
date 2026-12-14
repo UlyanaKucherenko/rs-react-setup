@@ -10,6 +10,7 @@ import { getLocalStorage, useLocalStorage } from './hooks/useLocalStorage';
 import { useWeatherSearch } from './hooks/useWeatherSearch';
 import { SAVED_LOCATIONS_KEY } from './constants/storage';
 import './App.css';
+import { ErrorTestButton } from './components/ErrorBoundary/ErrorTestButton';
 
 export function App() {
   const [units, setUnits] = useState<Units>('metric');
@@ -78,6 +79,7 @@ export function App() {
           onUnitChange={setUnits}
           onSearch={(city: string) => setSearchParams({ city, units })}
         />
+        <ErrorTestButton />
       </header>
       <main className="main">
         <MainSection

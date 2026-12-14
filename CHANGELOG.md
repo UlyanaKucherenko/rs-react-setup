@@ -272,3 +272,27 @@
 - **Decision & justification:** leave `App` as is — "App already reads clearly; extraction would add an extra layer."
 - **Concepts explained:** a lint warning doesn't block lint or commits; line limits are a signal to look, not a requirement to split.
 - **TODO:** —
+
+## 2026-12-14 — Stage 6: human-readable refresh error
+
+- **Did:** `useWeatherRefresh` now passes "Couldn't update weather" to `onRefreshError` instead of raw `err.message`; `ItemInfo` displays `location.error` instead of a hardcoded "Update failed".
+- **Options considered:** set the user-facing text in the hook (stored in `location.error`) vs in the component at render time (hardcoded, `location.error` unused). Context: hook stored raw `err.message` (e.g. "Failed to fetch"), UI showed a fixed "Update failed".
+- **Decision & justification:** text set in the hook — "the hook handles the API result and turns the technical error into a user-friendly message; the reducer stores the ready text in `location.error`; the component only displays `location.error`."
+- **Concepts explained:** keep UI language consistent (interface is in English).
+- **TODO:** —
+
+## 2026-12-14 — Stage 7: Error Boundary design
+
+- **Did:** designed the Error Boundary; not implemented yet.
+- **Options considered:** placement — inside `App` around its sections / outside `App` in `main.tsx` / several boundaries per section; criteria: which errors each catches, what stays usable while the fallback shows. Recovery — reload the page vs reset the boundary's state. Reading: `docs/README.md` → Error Boundary (react.dev).
+- **Decision & justification:** outside `App` — "it protects the whole app, including `App` itself and its hooks"; fallback: "Something went wrong" / "An unexpected error occurred. Please try again." / "Reload page" button via `window.location.reload()` — "simpler to implement." Trade-off noted: the fallback replaces the whole UI.
+- **Concepts explained:** a boundary catches errors only in its children, not in the component that renders it; it doesn't catch errors thrown in event handlers (student: "the error happens in an event handler, not during React rendering"), so the test button sets state and the component throws on the next render; `getDerivedStateFromError` → fallback, `componentDidCatch` → logging.
+- **TODO:** test button placement; `window.location.reload` needs mocking in jsdom tests.
+
+## 2026-12-14 — Stage 7 (cont.): Error Boundary implemented
+
+- **Did:** `ErrorBoundary` class (`src/components/ErrorBoundary/`): `getDerivedStateFromError` → `hasError`, `componentDidCatch` logs via `console.error`, fallback "Something went wrong" + "Reload page" (`window.location.reload()`); wraps `<App />` in `main.tsx`. `ErrorTestButton` in the header: click sets `shouldThrow`, the next render throws. Fallback styles use the design tokens from `App.css`. Verified in the browser by the student: test button → fallback + console error → "Reload page" → app restored with saved locations.
+- **Options considered:** — (implements "Error Boundary design"); test button placement — chosen by student (header).
+- **Decision & justification:** — (see "Error Boundary design").
+- **Concepts explained:** tokens in `:root` are available to the fallback because `App.css` loads with the module even if `App` throws during render.
+- **TODO:** tests for the boundary in Stage 8.
