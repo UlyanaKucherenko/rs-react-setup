@@ -2,13 +2,14 @@ import styles from './AddLocationBtn.module.css';
 
 interface AddLocationBtnProps {
   onClick: () => void;
+  isSaved: boolean;
 }
 
-export function AddLocationBtn({ onClick }: AddLocationBtnProps) {
+export function AddLocationBtn({ onClick, isSaved }: AddLocationBtnProps) {
   return (
-    <button className={styles.addBtn} onClick={onClick} type="button">
-      <span className={styles.plus}>+</span>
-      Add to Saved Locations
+    <button className={styles.addBtn} onClick={onClick} type="button" disabled={isSaved}>
+      {!isSaved && <span className={styles.plus}>+</span>}
+      {isSaved ? 'Saved ✓' : 'Add to Saved Locations'}
     </button>
   );
 }

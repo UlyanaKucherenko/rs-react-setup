@@ -9,9 +9,10 @@ interface MainSectionProps {
   status: Status;
   error: string | null;
   onAdd: () => void;
+  isSaved: boolean;
 }
 
-export function MainSection({ searchResult, status, error, onAdd }: MainSectionProps) {
+export function MainSection({ searchResult, status, error, onAdd, isSaved }: MainSectionProps) {
   return (
     <section className={styles.mainSection}>
       {error && <p className={styles.error}>{error}</p>}
@@ -19,7 +20,7 @@ export function MainSection({ searchResult, status, error, onAdd }: MainSectionP
       {searchResult ? (
         <div>
           <WeatherCard searchResult={searchResult} />
-          <AddLocationBtn onClick={onAdd} />
+          <AddLocationBtn onClick={onAdd} isSaved={isSaved} />
         </div>
       ) : status === 'loading' ? (
         <p className={styles.loading}>Loading...</p>

@@ -1,9 +1,12 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useReducer } from 'react';
 import { MainSection } from './components/MainSection/MainSection';
 import { SearchBar } from './components/SearchBar/SearchBar';
 import { SavedLocations } from './components/SavedLocations/SavedLocations';
 import { getCityCoordinates, getWeather } from './api';
 import type { Units, Status, SearchResult } from './types/weather';
+import { savedLocationReducer } from './reducers/savedLocation';
+import type { SavedLocation } from './types/savedLocation';
+import { isSameLocation } from './utils/isSameLocation';
 import './App.css';
 
 export function App() {
@@ -16,6 +19,8 @@ export function App() {
   const [status, setStatus] = useState<Status>('idle');
   const [error, setError] = useState<string | null>(null);
   const [searchResult, setSearchResult] = useState<SearchResult | null>(null);
+
+  const [savedLocations, dispatch] = useReducer(savedLocationReducer, []);
 
   useEffect(() => {
     if (!searchParams.city) return;
@@ -68,6 +73,30 @@ export function App() {
     };
   }, [searchParams]);
 
+  const isSaved = searchResult
+    ? savedLocations.some((location) => isSameLocation(location, searchResult))
+    : false;
+
+  const handleAdd = () => {
+    if (!searchResult) return;
+
+    const savedLocation: SavedLocation = {
+      id: crypto.randomUUID(),
+      name: searchResult.name,
+      latitude: searchResult.latitude,
+      longitude: searchResult.longitude,
+      units: searchResult.units,
+      weather: searchResult.weather,
+      status: 'success',
+    };
+
+    dispatch({ type: 'ADD', item: savedLocation });
+  };
+
+  const handleRemove = (id: string) => {
+    dispatch({ type: 'REMOVE', id });
+  };
+
   return (
     <div className="container">
       <header className="header">
@@ -79,8 +108,14 @@ export function App() {
         />
       </header>
       <main className="main">
-        <MainSection searchResult={searchResult} status={status} error={error} onAdd={() => {}} />
-        <SavedLocations locations={[]} onRemove={() => {}} onRefresh={() => {}} />
+        <MainSection
+          searchResult={searchResult}
+          status={status}
+          error={error}
+          onAdd={handleAdd}
+          isSaved={isSaved}
+        />
+        <SavedLocations locations={savedLocations} onRemove={handleRemove} onRefresh={() => {}} />
       </main>
     </div>
   );

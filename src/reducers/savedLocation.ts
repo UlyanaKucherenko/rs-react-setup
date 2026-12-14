@@ -1,4 +1,5 @@
 import type { SavedLocation, SavedLocationAction } from '../types/savedLocation';
+import { isSameLocation } from '../utils/isSameLocation';
 
 export function savedLocationReducer(
   state: SavedLocation[],
@@ -6,10 +7,7 @@ export function savedLocationReducer(
 ): SavedLocation[] {
   switch (action.type) {
     case 'ADD': {
-      const isDuplicate = state.some(
-        (item) =>
-          item.latitude === action.item.latitude && item.longitude === action.item.longitude,
-      );
+      const isDuplicate = state.some((item) => isSameLocation(item, action.item));
 
       if (isDuplicate) {
         return state;
