@@ -7,6 +7,8 @@ import type { Units, Status, SearchResult, WeatherData } from './types/weather';
 import { savedLocationReducer } from './reducers/savedLocation';
 import type { SavedLocation } from './types/savedLocation';
 import { isSameLocation } from './utils/isSameLocation';
+import { getLocalStorage, useLocalStorage } from './hooks/useLocalStorage';
+import { SAVED_LOCATIONS_KEY } from './constants/storage';
 import './App.css';
 
 export function App() {
@@ -19,8 +21,18 @@ export function App() {
   const [status, setStatus] = useState<Status>('idle');
   const [error, setError] = useState<string | null>(null);
   const [searchResult, setSearchResult] = useState<SearchResult | null>(null);
+  const [savedLocations, dispatch] = useReducer(savedLocationReducer, [], () => {
+    const locations = getLocalStorage<SavedLocation[]>(SAVED_LOCATIONS_KEY, []);
 
-  const [savedLocations, dispatch] = useReducer(savedLocationReducer, []);
+    if (!Array.isArray(locations)) return [];
+
+    return locations.map((location) => ({
+      ...location,
+      status: location.status === 'loading' && location.weather ? 'success' : location.status,
+    }));
+  });
+
+  useLocalStorage(SAVED_LOCATIONS_KEY, savedLocations);
 
   useEffect(() => {
     if (!searchParams.city) return;
