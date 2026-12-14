@@ -1,0 +1,41 @@
+.mainSection {
+  display: flex;
+  min-height: 650px;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  text-align: center;
+
+  border: var(--border-glass);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+  backdrop-filter: var(--blur-glass);
+  -webkit-backdrop-filter: var(--blur-glass);
+  box-shadow: var(--shadow-soft);
+}
+
+.loading {
+  color: var(--color-text-secondary);
+  font-size: 16px;
+}
+
+.error {
+  color: var(--color-error);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+@media (max-width: 700px) {
+  .mainSection {
+    min-height: 420px;
+    padding: 24px;
+  }
+
+  .title {
+    font-size: 27px;
+  }
+
+  .description {
+    font-size: 16px;
+  }
+}

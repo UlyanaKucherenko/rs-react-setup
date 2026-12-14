@@ -1,0 +1,62 @@
+.wrapper {
+  position: relative;
+  display: flex;
+  min-width: 200px;
+  align-items: center;
+  gap: 10px;
+}
+
+.wrapper img {
+  position: absolute;
+  left: 10px;
+  z-index: 1;
+  display: block;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.input {
+  position: relative;
+  width: 100%;
+  padding: 12px 36px;
+  color: var(--color-input-text);
+  background-color: var(--color-input-background);
+  border: var(--border-input);
+  border-radius: var(--radius-control);
+  outline: none;
+  font-size: 16px;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.input::placeholder {
+  color: var(--color-placeholder);
+}
+
+.input:hover {
+  border-color: var(--color-placeholder);
+}
+
+.input:focus {
+  border-color: var(--color-accent);
+  box-shadow: var(--shadow-focus);
+}
+
+.clearButton {
+  position: absolute;
+  right: 10px;
+  padding: 4px;
+  border: none;
+  background: transparent;
+  color: var(--color-accent);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.clearButton:hover {
+  color: var(--color-accent-hover);
+}

@@ -1,20 +1,102 @@
-/**
- * Placeholder starting point.
- *
- * This is a coaching starter, not a finished app. Do NOT ask the AI to fill in
- * the whole Weather Dashboard here — read TASK.md, plan the approach with your
- * assistant, and build it in small, understood steps. Replace this component as
- * you go, and record each decision in CHANGELOG.md.
- */
+import { useState, useReducer, useCallback } from 'react';
+import { MainSection } from './components/MainSection/MainSection';
+import { SearchBar } from './components/SearchBar/SearchBar';
+import { SavedLocations } from './components/SavedLocations/SavedLocations';
+import type { Units, WeatherData } from './types/weather';
+import { savedLocationReducer } from './reducers/savedLocation';
+import type { SavedLocation } from './types/savedLocation';
+import { isSameLocation } from './utils/isSameLocation';
+import { getLocalStorage, useLocalStorage } from './hooks/useLocalStorage';
+import { useWeatherSearch } from './hooks/useWeatherSearch';
+import { SAVED_LOCATIONS_KEY } from './constants/storage';
+import './App.css';
+import { ErrorTestButton } from './components/ErrorBoundary/ErrorTestButton';
+
 export function App() {
+  const [units, setUnits] = useState<Units>('metric');
+  const [searchParams, setSearchParams] = useState<{ city: string; units: Units }>({
+    city: '',
+    units: 'metric',
+  });
+
+  const [savedLocations, dispatch] = useReducer(savedLocationReducer, [], () => {
+    const locations = getLocalStorage<SavedLocation[]>(SAVED_LOCATIONS_KEY, []);
+
+    if (!Array.isArray(locations)) return [];
+
+    return locations.map((location) => ({
+      ...location,
+      status: location.status === 'loading' && location.weather ? 'success' : location.status,
+    }));
+  });
+
+  useLocalStorage(SAVED_LOCATIONS_KEY, savedLocations);
+
+  const { searchResult, status, error } = useWeatherSearch(searchParams);
+
+  const isSaved = searchResult
+    ? savedLocations.some((location) => isSameLocation(location, searchResult))
+    : false;
+
+  const handleAdd = () => {
+    if (!searchResult) return;
+
+    const savedLocation: SavedLocation = {
+      id: crypto.randomUUID(),
+      name: searchResult.name,
+      latitude: searchResult.latitude,
+      longitude: searchResult.longitude,
+      units: searchResult.units,
+      weather: searchResult.weather,
+      status: 'success',
+    };
+
+    dispatch({ type: 'ADD', item: savedLocation });
+  };
+
+  const handleRemove = (id: string) => {
+    dispatch({ type: 'REMOVE', id });
+  };
+
+  const handleRefresh = (id: string) => {
+    dispatch({ type: 'REFRESH_START', id });
+  };
+
+  const handleRefreshSuccess = useCallback((id: string, weather: WeatherData) => {
+    dispatch({ type: 'REFRESH_SUCCESS', id, weather });
+  }, []);
+
+  const handleRefreshError = useCallback((id: string, message: string) => {
+    dispatch({ type: 'REFRESH_ERROR', id, error: message });
+  }, []);
+
   return (
-    <main>
-      <h1>Weather Dashboard — start here</h1>
-      <p>
-        Open <code>TASK.md</code> for the requirements, then work through them with your AI
-        assistant as a coach (see <code>CLAUDE.md</code>). Log every decision in{' '}
-        <code>CHANGELOG.md</code>.
-      </p>
-    </main>
+    <div className="container">
+      <header className="header">
+        <h1>Weather Dashboard</h1>
+        <SearchBar
+          units={units}
+          onUnitChange={setUnits}
+          onSearch={(city: string) => setSearchParams({ city, units })}
+        />
+        <ErrorTestButton />
+      </header>
+      <main className="main">
+        <MainSection
+          searchResult={searchResult}
+          status={status}
+          error={error}
+          onAdd={handleAdd}
+          isSaved={isSaved}
+        />
+        <SavedLocations
+          locations={savedLocations}
+          onRemove={handleRemove}
+          onRefresh={handleRefresh}
+          onRefreshSuccess={handleRefreshSuccess}
+          onRefreshError={handleRefreshError}
+        />
+      </main>
+    </div>
   );
 }

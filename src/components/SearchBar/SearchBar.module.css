@@ -1,0 +1,33 @@
+.searchBar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.btnSearch {
+  min-height: 46px;
+  padding: 0 22px;
+  border: none;
+  border-radius: var(--radius-control);
+  background: var(--color-heading);
+  color: var(--color-card);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background 160ms ease,
+    transform 160ms ease;
+}
+
+.btnSearch:hover {
+  background: var(--color-text-secondary);
+}
+
+.btnSearch:active {
+  transform: scale(0.97);
+}
+
+.btnSearch:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

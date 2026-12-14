@@ -1,0 +1,32 @@
+.addBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 18px;
+  border: var(--border-glass);
+  border-radius: var(--radius-control);
+  background: var(--color-glass);
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.addBtn:hover {
+  background: var(--color-card);
+  color: var(--color-accent);
+}
+
+.plus {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.addBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

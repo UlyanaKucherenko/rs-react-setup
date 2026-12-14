@@ -1,0 +1,30 @@
+.unitsSwitcher {
+  display: flex;
+  align-items: center;
+  max-width: 90px;
+  padding: 4px;
+  gap: 2px;
+  border: var(--border-glass);
+  border-radius: var(--radius-control);
+  background: var(--color-glass);
+  backdrop-filter: var(--blur-glass);
+}
+
+.unitsSwitcher button {
+  min-width: 44px;
+  min-height: 38px;
+  border: none;
+  border-radius: var(--radius-control);
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.unitsSwitcher button.active {
+  color: var(--color-card);
+  background: var(--color-accent);
+  box-shadow: var(--shadow-soft);
+  font-weight: 600;
+}
