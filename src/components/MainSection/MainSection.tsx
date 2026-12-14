@@ -1,26 +1,30 @@
-import type { Status, Units, WeatherData } from '../../types/weather';
-import { convertTemperature } from '../../utils/convertTemperature';
+import type { Status, SearchResult } from '../../types/weather';
+import styles from './MainSection.module.css';
+import { AddLocationBtn } from '../AddLocationBtn/AddLocationBtn';
+import { EmptyWeather } from '../EmptyWeather/EmptyWeather';
+import { WeatherCard } from '../WeatherCard/WeatherCard';
+
 interface MainSectionProps {
-  cityName: string;
-  units: Units;
-  weatherCity: WeatherData | null;
+  searchResult: SearchResult | null;
   status: Status;
   error: string | null;
+  onAdd: () => void;
 }
 
-export function MainSection({ cityName, units, weatherCity, status, error }: MainSectionProps) {
+export function MainSection({ searchResult, status, error, onAdd }: MainSectionProps) {
   return (
-    <section className="main-section">
-      {status === 'loading' && <p>Loading...</p>}
-      {error && <p>{error}</p>}
-      {weatherCity && (
+    <section className={styles.mainSection}>
+      {error && <p className={styles.error}>{error}</p>}
+
+      {searchResult ? (
         <div>
-          <h2>{cityName}</h2>
-          <p>
-            Temperature: {convertTemperature(weatherCity.tempC, units)}°
-            {units === 'metric' ? 'C' : 'F'}
-          </p>
+          <WeatherCard searchResult={searchResult} />
+          <AddLocationBtn onClick={onAdd} />
         </div>
+      ) : status === 'loading' ? (
+        <p className={styles.loading}>Loading...</p>
+      ) : error ? null : (
+        <EmptyWeather />
       )}
     </section>
   );

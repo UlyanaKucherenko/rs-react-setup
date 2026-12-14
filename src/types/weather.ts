@@ -23,3 +23,11 @@ export interface WeatherData {
   code: number;
   fetchedAt: number;
 }
+
+export interface SearchResult {
+  name: string;
+  latitude: number;
+  longitude: number;
+  units: Units;
+  weather: WeatherData;
+}

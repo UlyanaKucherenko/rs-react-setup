@@ -3,7 +3,7 @@ import { MainSection } from './components/MainSection/MainSection';
 import { SearchBar } from './components/SearchBar/SearchBar';
 import { SavedLocations } from './components/SavedLocations/SavedLocations';
 import { getCityCoordinates, getWeather } from './api';
-import type { Units, Status, WeatherData } from './types/weather';
+import type { Units, Status, SearchResult } from './types/weather';
 import './App.css';
 
 export function App() {
@@ -12,11 +12,10 @@ export function App() {
     city: '',
     units: 'metric',
   });
-  const [cityName, setCityName] = useState<string>('');
 
   const [status, setStatus] = useState<Status>('idle');
-  const [weather, setWeather] = useState<WeatherData | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [searchResult, setSearchResult] = useState<SearchResult | null>(null);
 
   useEffect(() => {
     if (!searchParams.city) return;
@@ -26,7 +25,7 @@ export function App() {
 
     async function fetchWeather() {
       try {
-        setWeather(null);
+        setSearchResult(null);
         setError(null);
         setStatus('loading');
         const coordinates = await getCityCoordinates(searchParams.city, signal);
@@ -37,12 +36,20 @@ export function App() {
           return;
         }
 
-        const { name, latitude, longitude } = coordinates;
-        setCityName(name);
+        const weatherInfo = await getWeather(
+          coordinates.latitude,
+          coordinates.longitude,
+          searchParams.units,
+          signal,
+        );
 
-        const weatherCity = await getWeather(latitude, longitude, searchParams.units, signal);
-
-        setWeather(weatherCity);
+        setSearchResult({
+          name: coordinates.name,
+          latitude: coordinates.latitude,
+          longitude: coordinates.longitude,
+          units: searchParams.units,
+          weather: weatherInfo,
+        });
         setStatus('success');
       } catch (err) {
         if (err instanceof Error && err.name === 'AbortError') {
@@ -62,8 +69,8 @@ export function App() {
   }, [searchParams]);
 
   return (
-    <>
-      <header>
+    <div className="container">
+      <header className="header">
         <h1>Weather Dashboard</h1>
         <SearchBar
           units={units}
@@ -71,16 +78,10 @@ export function App() {
           onSearch={(city: string) => setSearchParams({ city, units })}
         />
       </header>
-      <main>
-        <MainSection
-          cityName={cityName}
-          units={searchParams.units}
-          weatherCity={weather}
-          status={status}
-          error={error}
-        />
-        <SavedLocations />
+      <main className="main">
+        <MainSection searchResult={searchResult} status={status} error={error} onAdd={() => {}} />
+        <SavedLocations locations={[]} onRemove={() => {}} onRefresh={() => {}} />
       </main>
-    </>
+    </div>
   );
 }
