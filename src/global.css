@@ -1,0 +1,19 @@
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.5;
+  color: #000000;
+  background: #fafafa;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}

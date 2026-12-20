@@ -172,3 +172,31 @@
 - **Decision & justification:** Deferred by student — commit the current state first and decide when working on the pagination logic.
 - **Concepts explained:** `Number(x) || 1` only replaces falsy values (`NaN`, `0`), so negative and fractional numbers pass through.
 - **TODO:** Decide and handle invalid `page` values during the pagination step; where the component reads `search` from; testing strategy (including network mocking); `errorElement` on the details route; E2E scope & structure.
+
+## 2026-12-20 — Links from the list to details keep page and search
+
+- **Did:** Student traced a path-only link: "The ?page=2&search=rick part is lost, because the link has only the path. The URL becomes /character/5, the list loader runs again with page 1 and no search. The user sees the first page of all characters on the left, not the search results." Then chose how to carry the query string. Not implemented yet.
+- **Options considered:** Whole query from `useLocation().search` in the object form of `to` vs a string built from `useSearchParams()` with `searchParams.toString()`. Criteria: what happens to other URL parameters added later, who adds the leading `?`, whether another hook is needed in the component. Reading: `docs/router.md` → _Hooks_ (`useLocation`, `useSearchParams`), `Link` `to` prop.
+- **Decision & justification:** `useSearchParams` — "I choose useSearchParams, because I already use it in this component."
+- **Concepts explained:** A link whose `to` holds only a path drops the current query string.
+- **TODO:** Make the list items links to `character/:id` with the current query string; check the empty-query case; `Link` vs `NavLink` for the selected character.
+- **Follow-up (same day):** Student wrote the links in `CharacterList.tsx` as `<Link to={{ pathname: `/character/${item.id}`, search: query }}>` with `query = searchParams.toString()`. In review the code did not match the plan ("add ? only when the query is not empty"); student checked in the browser and explained: "On / the link is /character/5, and on /?page=2&search=rick it is /character/5?page=2&search=rick. I pass to as an object, so React Router builds the URL itself. It adds ? only when search is not empty, so I do not need my own check." Tests, lint, type check and format pass.
+
+## 2026-12-20 — Highlighting the open character in the list
+
+- **Did:** Student chose how the list marks the character whose details are open. Not implemented yet.
+- **Options considered:** Keep `Link` (no highlight) vs `NavLink` (automatic `active` class) vs `Link` plus a manual id comparison with `useParams()`. Criteria: does the user need to see whose details are open, how much code each needs, whether `NavLink` matching looks at the query string. Reading: `docs/router.md` → `NavLink`, `useParams`.
+- **Decision & justification:** `NavLink` — "The user should see which character is open on the right. React Router decides which link is active, so I do not compare the id myself. NavLink checks only the path, not the query, so the link stays active on any page and search."
+- **Concepts explained:** CSS Modules rename class names, while `NavLink` adds a plain `active` class — student explained the selector `.characterLink:global(.active)`: "CSS Modules renames every class in the file. :global(.active) tells it not to rename active. NavLink adds the plain active class, so without :global the CSS would look for a renamed class, and the style would not apply. characterLink is still renamed, so the style works only inside this component."
+- **Follow-up (same day):** Student switched the list links to `NavLink` with `className={styles.characterLink}` and styled the active link via `:global(.active)` (bold). Tests, lint, type check and format pass.
+- **TODO:** invalid `page` values (pagination step); testing strategy; `errorElement` on the details route; E2E scope & structure.
+
+## 2026-12-20 — Fields for the list and the details
+
+- **Did:** Student compared the `Character` type with the full response of `/api/character/5` and chose what each view shows. No code changed.
+- **Options considered:** Open question: which fields the details block needs and whether `Character` must grow (the API also has `gender`, `origin`, `location`, `type`). Reading: the live response at `https://rickandmortyapi.com/api/character/5`.
+- **Decision & justification:** Keep `Character` as is — "In the list I will show only the image and the name. In the details I will show the image, name, status, species and the number of episodes. All these fields are already in Character, so I do not need to change the type."
+- **Concepts explained:** —
+- **TODO:** Show the image in the list items; fetch function and loader for `character/:id`; what happens for an id that does not exist; loading indicator and close control (Feature 4); `errorElement` on the details route.
+- **Follow-up (same day):** Student added the image (64×64) and the name inside each list `NavLink`, styled the list, cards and the details column (sticky, stacks above the list under 700px), and added `src/global.css` (reset of margin/padding and box-sizing, body font and colours, `img` defaults) imported in `src/main.tsx`. Tests, lint, type check and format pass. Image `alt`: student chose `alt=""` — "The image and the name are in the same link, so the name already describes the link. With an empty alt, the screen reader reads the name only once. The image is decorative here."
+- **Styles review (same day):** Student called the styles temporary and committed them as they are. Open points to revisit: the global `* { margin: 0; padding: 0 }` reset (About/404 spacing), link colours (no `a { color: inherit }`), the active card marked by bold text only, and `order: -1` on narrow screens (details appear above the list visually but come after it for keyboard and screen readers).
