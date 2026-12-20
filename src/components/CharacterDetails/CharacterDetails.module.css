@@ -1,0 +1,39 @@
+.card {
+  padding: 16px;
+  border: 1px solid black;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.image {
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+
+.name {
+  margin: 12px 0;
+}
+
+.info {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 16px;
+  margin: 0;
+}
+
+.info dt {
+  color: #666;
+}
+
+.info dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.notFound {
+  padding: 16px;
+  border: 1px dashed #999;
+  border-radius: 16px;
+  text-align: center;
+}

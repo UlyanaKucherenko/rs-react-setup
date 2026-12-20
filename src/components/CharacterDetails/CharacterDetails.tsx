@@ -1,11 +1,35 @@
-import { useParams } from 'react-router';
+import { useLoaderData } from 'react-router';
+import type { characterDetailsLoader } from './characterDetailsLoader';
+import styles from './CharacterDetails.module.css';
 
 export default function CharacterDetails() {
-  const { id } = useParams();
+  const character = useLoaderData<typeof characterDetailsLoader>();
+
+  if (!character) {
+    return <p className={styles.notFound}>Character not found</p>;
+  }
 
   return (
-    <aside>
-      <h3>Character id={id}</h3>
-    </aside>
+    <article className={styles.card}>
+      <img
+        className={styles.image}
+        src={character.image}
+        alt={character.name}
+        width={300}
+        height={300}
+      />
+      <h3 className={styles.name}>{character.name}</h3>
+
+      <dl className={styles.info}>
+        <dt>Status</dt>
+        <dd>{character.status}</dd>
+
+        <dt>Species</dt>
+        <dd>{character.species}</dd>
+
+        <dt>Episodes</dt>
+        <dd>{character.episode.length}</dd>
+      </dl>
+    </article>
   );
 }
