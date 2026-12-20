@@ -1,1 +1,92 @@
 # Decision log — Character Catalog (Task 2)
+
+## 2026-12-17 — Router choice
+
+- **Did:** Reviewed the task requirements and chose the routing library. No code changed yet.
+- **Options considered:** React Router vs TanStack Router. Criteria: the API actually needed (nested layouts, path params, search params), the data-loading model, bundle size and learning cost, and how the router pairs with later state/query library choices. Reading: `docs/router.md` → _Getting Started_ / _API Reference_; TanStack Router official docs.
+- **Decision & justification:** React Router — "I choose React Router because my catalog needs a simple API, dynamic and nested routes, data loading, error handling, and convenient URL-based filtering"
+- **Concepts explained:** Scope of the task (features, tests, deploy) and how decisions are recorded.
+- **TODO:** Decide data vs declarative mode; decide the URL schema for page / selected detail / search; testing strategy; E2E scope & structure.
+
+## 2026-12-17 — React Router mode
+
+- **Did:** Chose how routes are defined and where data loading and errors are handled. No code changed yet.
+- **Options considered:** Declarative mode (`<BrowserRouter>` / `<Routes>`, components fetch their own data) vs data mode (`createBrowserRouter` + `<RouterProvider>`, route-level `loader` / `errorElement`). Criteria: the size of this app, where loading and error states should be handled, testability. Reading: `docs/router.md` → _Getting Started_ and _API Reference_ (RouterProvider, BrowserRouter).
+- **Decision & justification:** Data mode — "I want React Router to handle data loading and route-level errors through loaders and errorElement, keeping my components focused on displaying data."
+- **Concepts explained:** The difference between declarative and data mode; what a route `loader` and `errorElement` are responsible for.
+- **TODO:** Decide the URL schema for page / selected detail / search; testing strategy; E2E scope & structure.
+
+## 2026-12-17 — URL schema
+
+- **Did:** Chose where page, search and the selected character live in the URL, and how they affect each other. No code changed yet.
+- **Options considered:** Everything in search params (`/?page=2&search=rick&details=5`) vs everything in the path (`/:page/:id`) vs a mixed schema (some values in the path, some in search params). Criteria: shareable/bookmarkable links, back/forward behavior, the visible state always matching the URL, what each route's loader needs (`params` vs `request.url`), how "no value" is expressed. Reading: `docs/router.md` → _Basic Routing_ (URL values) and _Hooks_ (`useSearchParams`, `useParams`).
+- **Decision & justification:** Mixed URL structure — "A character has its own ID, so it goes in the path. Search and page are list settings, so they go in query parameters. A new search resets the page to 1 and closes the details. Changing the page also closes the details but keeps the search." Student's example for page 2, search `rick`, character 5 open: `/character/5?page=2&search=rick`; same list with no character selected: `/?page=2&search=rick`.
+- **Concepts explained:** Path params vs search params; that a loader can read both `params` and `request.url`.
+- **TODO:** Sketch the route tree (list, detail, About, 404 and their nesting); testing strategy; E2E scope & structure.
+
+## 2026-12-18 — Route tree: where the detail route sits
+
+- **Did:** Placed the `character/:id` route in the route tree. No code changed yet.
+- **Options considered:** `character/:id` as a child of the list route vs a sibling of the list inside the shared layout vs a standalone top-level route. Criteria: what must stay on screen when a character opens, which component holds the `Outlet`, what a top-level route would see of the shared header and list. Reading: `docs/router.md` → _Basic Routing_ (nested routes, `Outlet`).
+- **Decision & justification:** Child of the list route — "character/:id is a child of the list route. The list stays on the screen, and the details open in its Outlet."
+- **Concepts explained:** A parent route's component stays rendered while a child route renders into its `Outlet`.
+- **TODO:** Place the remaining routes (shared layout, About, 404); testing strategy; E2E scope & structure.
+
+## 2026-12-18 — Route tree: shared layout and About
+
+- **Did:** Placed the About route relative to the shared layout and the list route. No code changed yet.
+- **Options considered:** About as a child of the shared layout (sibling of the list) vs a child of the list route vs a standalone top-level route. Criteria: what must stay on screen when About is open (header/navigation, list), which component holds the `Outlet`. Reading: `docs/router.md` → _Basic Routing_ (nested routes, `Outlet`).
+- **Decision & justification:** Child of the layout route, sibling of the list — "About is a child of the layout route, next to the list route. The header with navigation stays on the screen. The list is not shown."
+- **Concepts explained:** Sibling routes replace each other in the parent's `Outlet`; the parent layout stays rendered.
+- **TODO:** Place the 404 route; testing strategy; E2E scope & structure.
+
+## 2026-12-18 — Route tree: 404
+
+- **Did:** Placed the 404 route, completing the route tree: layout → list (→ `character/:id`), About, `*`. No code changed yet.
+- **Options considered:** 404 (`*`) as a child of the shared layout vs a standalone top-level route outside the layout. Criteria: whether the header/navigation should stay on screen for an unknown address, how the user gets back to the app. Reading: `docs/router.md` → _Basic Routing_.
+- **Decision & justification:** Child of the layout, sibling of the list and About — "The header stays on the screen when the user opens an unknown page, for example /unknown. The 404 route (\*) is a child of the layout, next to the list and About. I want the header to stay so the user can use the navigation to go to the main page or other existing pages."
+- **Concepts explained:** A catch-all `*` route matches any path no other route matched.
+- **TODO:** Implement router setup + shared layout with `Outlet`; testing strategy; E2E scope & structure.
+
+## 2026-12-20 — Shared layout and header links
+
+- **Did:** Student installed `react-router` (`pnpm add react-router`) and wrote `src/components/Layout.tsx`: a `<header>`, and a `<main>` holding the `Outlet` for child routes. Chose the link component for the header navigation, then added a `<nav>` with two `NavLink`s (`/` and `/about`).
+- **Options considered:** `Link` vs `NavLink` for the header navigation. Criteria: what each one does beyond navigating, whether the header needs to show which page is open. Reading: `docs/router.md` → _Navigating_.
+- **Decision & justification:** `NavLink` — "I choose NavLink for the header because it adds the active class to the current page automatically. Link only navigates and does not know which page is open."
+- **Concepts explained:** `Outlet` as the place where a parent route renders its matched child. How `NavLink` decides it is active, and the special case of `to="/"` — student explained it back: "Every URL starts with /, so React Router has a special rule: a link to / is active only on the root page. On /about only the About link is active. This works even without end."
+- **TODO:** Create the router and connect it in `src/main.tsx`; testing strategy; E2E scope & structure.
+
+## 2026-12-20 — Where the route definitions live
+
+- **Did:** Chose the file for the route definitions, then wrote `src/router.tsx`: an exported `routes` array with one route (`/` → `Layout`, empty `children`) and an exported `router` from `createBrowserRouter(routes)`. A first draft had `/about` as a top-level sibling of the layout; the student spotted why that loses the header and removed it. Lint, type check and format pass.
+- **Options considered:** Open question — which file holds the route definitions and why. Criteria: what tests will need to import, what `src/main.tsx` should be responsible for. Reading: `docs/router.md` → _Getting Started_ and _API Reference_ (`RouterProvider`).
+- **Decision & justification:** A separate `src/router.tsx` exporting the routes array — "I will keep the routes in a separate file, src/router.tsx. It has an array of routes: the path, the component and the nested routes. Tests can import this array without starting the whole app from main.tsx."
+- **Concepts explained:** A route on the same level as the layout replaces it instead of rendering inside it — student explained it back: "the header will not show because About is not a child of the layout route."
+- **TODO:** Connect the router in `src/main.tsx`; testing strategy; E2E scope & structure.
+
+## 2026-12-20 — Router connected in main.tsx
+
+- **Did:** Student replaced `<App />` in `src/main.tsx` with `<RouterProvider router={router} />`. Student also changed `src/App.tsx` to render `<Layout />` and added `src/App.css` (bold style for the active nav link); neither is imported by the running app. Lint, type check and format pass; the starter smoke test `src/App.test.tsx` now fails (`useLocation() may be used only in the context of a <Router> component`).
+- **Options considered:** Open question put to the student — what replaces `<App />` in `main.tsx`, and what happens to `src/App.tsx`. Reading: `docs/router.md` → _API Reference_ (`RouterProvider`).
+- **Options considered (App.tsx):** Remove `App` and its test vs make `App` the entry point that renders `RouterProvider` vs keep `App` rendering `Layout` and wrap the test in a router. Criteria: who still uses `App` afterwards, what the test should prove, the earlier decision that tests import the routes array.
+- **Decision & justification:** Remove `src/App.tsx` and its test — "I choose to remove App.tsx and its test. Only the old test uses it now. My new test will use the routes array and check the real pages."
+- **Concepts explained:** Router components need a router above them in the tree — student explained the failing test: "NavLink needs the current URL to know which link is active. It gets the URL from the router. In the app, RouterProvider gives it. The test renders <App /> without a router, so NavLink fails."
+- **Decision & justification (stylesheet):** Rename `src/App.css` to `Layout.css` and import it in `Layout.tsx` — "I will import it in Layout.tsx and rename it to Layout.css, because the navigation is in the Layout component."
+- **Follow-up (same day):** Student deleted `src/App.tsx` and `src/App.test.tsx`, moved the layout into `src/components/Layout/Layout.tsx`, and turned the stylesheet into a CSS Module (`Layout.module.css`, class `navLink` on the List link) instead of the plain `Layout.css` named in the decision above — no reason given for the switch yet. Ran the app and reported: `/` shows the header with List highlighted and an empty `<main>`; `/about` shows React Router's default 404 without the header "because this route does not exist yet". Lint, type check and format pass. Review finding: the built CSS selector is `._navLink_…._active_…` while `NavLink` adds the literal class `active`, so the bold rule does not match; raised with the student. Student fixed it herself with `.navLink:global(.active)`. Still open from review: the About link has no `className`, so the rule does not reach it.
+- **TODO:** Give the About link the same class; add the list route as decided below; write the first routes-based test so `pnpm test` is green again; add child routes; testing strategy; E2E scope & structure.
+
+## 2026-12-20 — How the list route is written
+
+- **Did:** Worked out how the list route is expressed in the route config so it shows on `/` and on `/character/:id` and can still have children. No code changed yet.
+- **Options considered:** List as an index route (`index: true`) vs list as a route without `path` (layout route) with its own children. Criteria: the list must render at the parent's URL `/`, must stay on screen at `/character/5`, and must be able to have child routes — index routes cannot have children. Reading: `docs/router.md` → _Basic Routing_ (index routes, layout routes).
+- **Decision & justification:** Pathless layout route with two children — "The list is a layout route without path. It has two children: an index route for / and character/:id for the details. The list has its own Outlet, so it stays on the screen in both cases."
+- **Concepts explained:** Index routes (student: "Use an index route: index: true instead of path. It is shown in the parent's Outlet at the parent's URL."); index routes cannot have children; layout routes without `path`.
+- **TODO:** Write the list component (placeholder, with `Outlet`) and add it to `src/router.tsx`; first routes-based unit test; testing strategy; E2E scope & structure.
+
+## 2026-12-20 — First routes-based smoke test
+
+- **Did:** Student wrote `src/router.test.tsx` on her own initiative, so the test run is not empty before pushing: it builds a `createMemoryRouter` from the exported `routes` with `initialEntries: ['/']`, renders `RouterProvider`, and checks the header heading is shown. `pnpm test` passes (1 test); lint, type check and format pass.
+- **Options considered:** None presented — the test was written before the testing-strategy decision point was reached.
+- **Decision & justification:** Unresolved (not student's call) — the overall testing strategy (what gets a unit/RTL test vs an E2E test, how the network is mocked) has not been asked yet; this smoke test follows the earlier logged decision that tests import the routes array.
+- **Concepts explained:** The pre-commit hook runs harness check, lint and format; the test run happens on pre-push.
+- **TODO:** Commit this step; write the list component (placeholder, with `Outlet`) and add it to `src/router.tsx`; testing strategy; E2E scope & structure.
