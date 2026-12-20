@@ -4,6 +4,8 @@ import CharacterList from './components/CharacterList/CharacterList';
 import CharacterDetails from './components/CharacterDetails/CharacterDetails';
 import About from './components/About/About';
 import NotFound from './components/NotFound/NotFound';
+import { characterListLoader } from './components/CharacterList/characterListLoader';
+import ErrorMessage from './components/ErrorMessage/ErrorMessage';
 
 export const routes = [
   {
@@ -11,7 +13,11 @@ export const routes = [
     element: <Layout />,
     children: [
       {
+        loader: characterListLoader,
         element: <CharacterList />,
+        errorElement: (
+          <ErrorMessage message="Could not load the characters. Please try again later." />
+        ),
         children: [
           { path: 'character/:id', element: <CharacterDetails /> },
           { index: true, element: <p>Select a character to see details</p> },

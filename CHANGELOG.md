@@ -114,3 +114,61 @@
 - **Decision & justification:** See "Route tree: shared layout and About" and "Route tree: 404" (2026-12-18).
 - **Concepts explained:** A route must match the whole URL: `character/:id` matches exactly two segments, so `/character/5/abc` falls through to `*` inside the layout. Student observed it in the browser ("I see the header and "Page not found". There is no list and no details."); the reason was explained by the coach, not stated by the student. Student also made the child paths consistent (`about` instead of `/about`).
 - **TODO:** Commit this step; data loading for list and details; testing strategy; E2E scope & structure.
+
+## 2026-12-20 — API response types
+
+- **Did:** Student looked at the Rick & Morty API response and wrote `src/types/character.ts`: `CharactersInfo`, `Character` (id, name, status as a union of three literals, species, image, episode) and `CharactersResponse`. No fetching yet.
+- **Options considered:** Open questions — which character fields to model (only those shown in the list card and details) and which file holds the types. Reading: the live API response at `https://rickandmortyapi.com/api/character?page=2`.
+- **Decision & justification:** Types live in `src/types`; `next` / `prev` typed as `string | null` — "next and prev are string | null, because the first page has no previous page and the last page has no next page."
+- **Concepts explained:** Shape of the API response — student explained it: "The response has two parts: info and results. results is an array of characters, I need it for the list. info is for pagination: pages is the number of pages, and next and prev show if there is a next or previous page."
+- **TODO:** Fetch function for the character list; list loader reading `page` / `search` from the URL; testing strategy; E2E scope & structure.
+
+## 2026-12-20 — Fetch function and the "nothing found" case
+
+- **Did:** Student wrote `getCharacters(page, search)` in `src/api/index.ts`: builds the request URL, throws on `!response.ok`, returns `CharactersResponse`. Then decided how a 404 from the API (no matches, or a page that does not exist) is treated. The 404 handling is not written yet. Lint, type check, format and the unit test pass.
+- **Options considered:** Keep 404 as an error handled by `errorElement` vs turn 404 into an empty result inside `getCharacters` vs report 404 separately and let the loader decide. Criteria: what the user sees after a search with no matches and whether the search field stays on screen, whether "no such name" is distinguishable from "server is down", what happens for a non-existent page such as `?page=999`. Reading: `docs/router.md` → data-router links (`errorElement`).
+- **Decision & justification:** Empty result on 404 inside `getCharacters` — "I choose option 2: on 404 getCharacters returns an empty result. If the user searches for zzz, the list block shows "Nothing found for zzz". The header and the search field stay, so the user can try another name. Other errors, like 500, still go to errorElement."
+- **Concepts explained:** `fetch` does not reject on HTTP error statuses; student traced the no-match case: "It throws an error: "Request failed: 404". When nothing is found, the API returns status 404, so response.ok is false. The function does not return any data."
+- **Follow-up (same day):** Student wrapped the search string in `encodeURIComponent` ("encodeURIComponent replaces special symbols like & and = with codes, so the user's text cannot break the URL.") and added the 404 → empty result branch, but placed it after the `!response.ok` throw. In review she traced it herself: "It stops at the throw in the first check, because for 404 response.ok is false. The second check never runs. I will move the 404 check above !response.ok."
+- **TODO:** Move the 404 check above the `!response.ok` check; list loader reading `page` / `search` from the URL; testing strategy; E2E scope & structure.
+
+## 2026-12-20 — List loader and list rendering
+
+- **Did:** Student wrote `characterListLoader` (reads `page` and `search` from the request URL, page falls back to 1, calls `getCharacters`), attached it to the pathless list route in `src/router.tsx`, and made `CharacterList` render the character names or `Nothing found for "…"`. Moved the 404 check above `!response.ok`. After review: removed `async` from the loader (oxlint `require-await`) and fixed the smoke test, which had gone red because the route now waits for the loader: `fetch` is stubbed with `vi.stubGlobal` and the test waits with `findByRole`. Tests and lint pass.
+- **Options considered:** How to fake the network in unit tests: stub global `fetch` (`vi.stubGlobal`) vs mock the `src/api` module (`vi.mock`) vs intercept at the network level (MSW). Criteria: does the test still exercise `getCharacters` (URL building, 404 handling), how much setup each test needs, how easy it is to simulate a 404 or 500. Reading: `docs/README.md` → Vitest / RTL links.
+- **Decision & justification:** Loader and rendering follow "React Router mode" and "URL schema" (2026-12-17). Network mocking in unit tests: Deferred by student — `fetch` is stubbed for now; revisit when working on the testing strategy.
+- **Concepts explained:** A route with a `loader` renders only after the loader resolves, so a synchronous `getByRole` sees an empty page; `findByRole` waits. A loader that only returns a promise doesn't need `async`.
+- **TODO:** Justify the network-mocking choice during the testing strategy step; `errorElement` for non-404 errors; invalid `page` values such as `?page=-3`; where the component reads `search` from (URL vs loader data); E2E scope & structure.
+
+## 2026-12-20 — Where errors are shown (errorElement)
+
+- **Did:** Student checked what happens on an API error with no `errorElement`: "The user sees the default React Router screen, "Unexpected Application Error!", without the header. No route has an errorElement, so the error replaces the whole page." Then chose where the `errorElement` goes. Not implemented yet.
+- **Options considered:** `errorElement` on the root layout route vs on the pathless list route vs on several routes (list now, details later). Criteria: does the header with navigation stay when the list fails; what happens if About or the 404 page fail; should a details failure also remove the list. Reading: `docs/router.md` → data-router links (`errorElement`, error bubbling).
+- **Decision & justification:** On the list route now and on the details route later, none on the layout for now — "If the list fails, the header stays and the user can go to another page. If only the details fail, the list should stay, and the message is shown in the details block. I do not need one on the layout now."
+- **Concepts explained:** An error bubbles up to the nearest route with an `errorElement`; that route's part of the page is replaced and its parents stay rendered.
+- **TODO:** Write the error component and attach it to the list route; `errorElement` on the details route when details loading exists; invalid `page` values such as `?page=-3`; where the component reads `search` from.
+
+## 2026-12-20 — Error component for the list route
+
+- **Did:** Student wrote `src/components/ErrorMessage/ErrorMessage.tsx` (reads the error with `useRouteError`, narrows `unknown` with `instanceof Error`, renders a `role="alert"` block) and attached it as `errorElement` of the list route. Tests, lint and type check pass.
+- **Options considered:** What the list block shows on failure: a general message, the technical reason, or both. Reading: `docs/router.md` → `useRouteError`, `errorElement`.
+- **Decision & justification:** A message plus a short reason — "The header stays. In the list block the user sees "Could not load the characters. Please try again later." and a short reason, for example "Request failed: 500"."
+- **Concepts explained:** `useRouteError()` returns `unknown`, so the value is checked with `instanceof Error` before reading `.message` (no `any`).
+- **TODO:** Decide how the component behaves when reused on the details route; `errorElement` on the details route; invalid `page` values such as `?page=-3`; where the component reads `search` from.
+
+## 2026-12-20 — Error message text per route
+
+- **Did:** Student checked whether `ErrorMessage` fits the future details route. Not implemented yet.
+- **Options considered:** Open question: what the user sees when details fail but the component's text is about the list.
+- **Decision & justification:** Pass the message as a prop — "The text does not fit. The list is loaded, but the message in the details block says that the characters failed. I will pass the text as a prop, so each route has its own message."
+- **Concepts explained:** —
+- **TODO:** Add a typed `message` prop to `ErrorMessage` and pass the list text from `src/router.tsx`; invalid `page` values such as `?page=-3`; where the component reads `search` from.
+- **Follow-up (same day):** Student added `interface ErrorMessageProps { message: string }` and passes the list text from `src/router.tsx`. Tests, lint, type check and format pass; `API_URL` restored after the browser check.
+
+## 2026-12-20 — Invalid page numbers in the URL
+
+- **Did:** Student traced `/?page=-3`: "page will be -3, because -3 is a valid number and || 1 does not change it. The API returns the first page, so the user sees page 1, but the URL says -3. The URL and the screen do not match." Nothing changed in code.
+- **Options considered:** Quietly treat it as page 1 (URL unchanged) vs `redirect` from the loader to a URL with a valid `page` (keeping `search`) vs a "page not found" message in the list block. Criteria: does the URL match the screen afterwards, what someone opening a shared bad link sees, Back-button behaviour, which cases the loader can detect itself (negative, fractional, text) and which it learns only from the API (page past the last one). Reading: `docs/router.md` → loaders, `redirect`.
+- **Decision & justification:** Deferred by student — commit the current state first and decide when working on the pagination logic.
+- **Concepts explained:** `Number(x) || 1` only replaces falsy values (`NaN`, `0`), so negative and fractional numbers pass through.
+- **TODO:** Decide and handle invalid `page` values during the pagination step; where the component reads `search` from; testing strategy (including network mocking); `errorElement` on the details route; E2E scope & structure.
