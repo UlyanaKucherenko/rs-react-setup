@@ -90,3 +90,19 @@
 - **Decision & justification:** Unresolved (not student's call) — the overall testing strategy (what gets a unit/RTL test vs an E2E test, how the network is mocked) has not been asked yet; this smoke test follows the earlier logged decision that tests import the routes array.
 - **Concepts explained:** The pre-commit hook runs harness check, lint and format; the test run happens on pre-push.
 - **TODO:** Commit this step; write the list component (placeholder, with `Outlet`) and add it to `src/router.tsx`; testing strategy; E2E scope & structure.
+
+## 2026-12-20 — List route placeholder
+
+- **Did:** Student committed the previous step (`baee45d feat: add router, layout and routing tests`), gave the About link the `navLink` class, wrote `src/components/CharacterList/CharacterList.tsx` (a `<section>` with an `<h2>` and an `Outlet`), and added it to `src/router.tsx` as a route without `path` whose only child is an index route rendering `<p>characters</p>`. Implements the logged "How the list route is written" decision. Lint, type check, format and the unit test pass.
+- **Options considered:** What the index route renders when no character is selected: nothing vs a hint vs something else. Criteria: the element lands in the list's `Outlet` where details will appear; the task's "On first load no item is selected".
+- **Decision & justification:** A hint — "The index route shows a hint: "Select a character to see details", because the user understands that the characters can be clicked."
+- **Concepts explained:** The index child renders in the same `Outlet` the detail route will use. Browser router vs memory router in tests — student explained it back: "The app router takes the URL from the browser, and all tests would share it. createMemoryRouter keeps the URL in memory, so each test gets a new router and starts at its own URL. The routes are the same as in the app."
+- **TODO:** Replace the placeholder text with the hint; add `character/:id`; testing strategy; E2E scope & structure.
+
+## 2026-12-20 — Detail route placeholder
+
+- **Did:** Student replaced the index placeholder with the hint text, wrote `src/components/CharacterDetails/CharacterDetails.tsx` (an `<aside>` showing the `id` read with `useParams`), and added it to `src/router.tsx` as `character/:id`, a child of the list route next to the index route. She also gave `CharacterList` a CSS Module and a "List empty" placeholder. Implements the logged URL-schema and route-tree decisions; no data loading yet. Lint, type check, format and the unit test pass.
+- **Options considered:** None new — this step implements decisions already logged.
+- **Decision & justification:** n/a for this step — see "URL schema" (2026-12-17) and "Route tree: where the detail route sits" (2026-12-18).
+- **Concepts explained:** Reading a path param with `useParams`. Student checked nesting in the browser and reported: "On /character/5 I still see "Characters", so the list stays on the screen. The hint is gone, and I see "Character 5" in its place." Type of a path param — student explained it back: "The type is string | undefined. It is a string because the value comes from the URL, and a URL is always text. It can be undefined because TypeScript does not know if the route has :id."
+- **TODO:** Commit this step; add About and 404 routes; data loading for list and details; testing strategy; E2E scope & structure.
