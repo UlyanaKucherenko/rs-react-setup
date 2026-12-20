@@ -3,6 +3,29 @@
   border: 1px solid black;
   border-radius: 16px;
   background: #fff;
+  position: relative;
+}
+
+.close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #fff;
+  border: 1px solid #ccc;
+  color: inherit;
+  font-size: 20px;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.close:hover {
+  background: #eee;
 }
 
 .image {
@@ -32,8 +55,7 @@
 }
 
 .notFound {
-  padding: 16px;
-  border: 1px dashed #999;
-  border-radius: 16px;
+  margin: 0;
+  padding: 24px 40px 24px 0;
   text-align: center;
 }
