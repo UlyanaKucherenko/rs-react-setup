@@ -106,3 +106,11 @@
 - **Decision & justification:** n/a for this step — see "URL schema" (2026-12-17) and "Route tree: where the detail route sits" (2026-12-18).
 - **Concepts explained:** Reading a path param with `useParams`. Student checked nesting in the browser and reported: "On /character/5 I still see "Characters", so the list stays on the screen. The hint is gone, and I see "Character 5" in its place." Type of a path param — student explained it back: "The type is string | undefined. It is a string because the value comes from the URL, and a URL is always text. It can be undefined because TypeScript does not know if the route has :id."
 - **TODO:** Commit this step; add About and 404 routes; data loading for list and details; testing strategy; E2E scope & structure.
+
+## 2026-12-20 — About and 404 routes
+
+- **Did:** Student committed the previous step (`30bb11d feat: add character list and details routes`), then wrote `src/components/About/About.tsx` (author name, GitHub link, link to the RS School React course) and `src/components/NotFound/NotFound.tsx` (message plus a `Link` back to `/`), and added both to `src/router.tsx` as children of the layout: `/about` and `*`. Implements the logged "Route tree: shared layout and About" and "Route tree: 404" decisions. Lint, type check, format and the unit test pass.
+- **Options considered:** None new — this step implements decisions already logged.
+- **Decision & justification:** See "Route tree: shared layout and About" and "Route tree: 404" (2026-12-18).
+- **Concepts explained:** A route must match the whole URL: `character/:id` matches exactly two segments, so `/character/5/abc` falls through to `*` inside the layout. Student observed it in the browser ("I see the header and "Page not found". There is no list and no details."); the reason was explained by the coach, not stated by the student. Student also made the child paths consistent (`about` instead of `/about`).
+- **TODO:** Commit this step; data loading for list and details; testing strategy; E2E scope & structure.
