@@ -1,13 +1,15 @@
 import { NavLink, Outlet, useLoaderData, useNavigation, useSearchParams } from 'react-router';
 import styles from './CharacterList.module.css';
 import type { characterListLoader } from './characterListLoader';
+import Pagination from '../Pagination/Pagination';
 
 export default function CharacterList() {
-  const { results } = useLoaderData<typeof characterListLoader>();
+  const { results, info } = useLoaderData<typeof characterListLoader>();
   const [searchParams] = useSearchParams();
   const search = searchParams.get('search');
   const query = searchParams.toString();
   const navigation = useNavigation();
+
   const isLoadingDetails =
     navigation.state === 'loading' &&
     navigation.location?.pathname.startsWith('/character/') === true;
@@ -16,6 +18,7 @@ export default function CharacterList() {
     <section className={styles.catalog}>
       <div>
         <h2 className={styles.title}>Characters</h2>
+        {results.length > 0 && <Pagination info={info} />}
         {results.length > 0 ? (
           <ul className={styles.list}>
             {results.map((item) => (
