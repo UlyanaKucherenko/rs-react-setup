@@ -372,3 +372,12 @@
 - **Concepts explained (correction by the coach):** The coach's question implied that removing the hidden `page=1` field would make the new test fail. It would not: a GET form replaces the whole query string, so `page=2` is dropped, and the list loader then adds `page=1` with a redirect. The test checks the user-visible behaviour (search on page 2 → page 1), not which line produces it; the hidden field only saves one redirect.
 - **Page object (resolves the revisit of "E2E structure"):** Kept inline locators — "Only the API mock repeats, and it is already in e2e/utils.ts. Each locator is used in one test only, so a page object would not save anything. I keep the locators in the tests, so each test is easy to read."
 - **TODO:** Commit and push the E2E tests; add the deploy link and the checklist to the PR description.
+
+## 2026-12-21 — Final check and decision reconciliation
+
+- **Did:** Student committed the E2E tests (`0ac976e`) and filled in the PR #2 description (task link, screenshot, deployment link, date, score 100/100 with every requirement checked, penalties listed unchecked). Final run: 9 unit tests green, coverage 91.1 % statements / 84.5 % branches / 95.5 % functions / 90.9 % lines; 4 Playwright specs green against the built app; lint, types, format clean; the deployed site serves nested URLs directly (`/character/5?page=2`, `/about` → 200).
+- **Options considered:** —
+- **Decision & justification:** No decision point in this step — final verification only.
+- **Concepts explained:** —
+- **Reconciliation of the task's decision points:** router choice, data vs declarative mode, URL schema, unit testing strategy (what to test, network mocking), E2E scope, E2E structure (inline locators, page object revisited and not needed), E2E network (`page.route`) — all decided and justified by the student in the entries above. The earlier "Unresolved" testing-strategy mark (2026-12-20) and the "Deferred" invalid-page decision (2026-12-20) were resolved in later entries.
+- **TODO:** Feature 8 and Feature 9 headings in the PR show "10 points" / "15 points" instead of the "x/y points" form used for the other features; commit this log entry.
