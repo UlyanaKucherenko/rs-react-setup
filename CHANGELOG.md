@@ -329,3 +329,12 @@
 - **Concepts explained (follow-up):** `aria-hidden` removes an element from the accessibility tree, so `*ByRole` queries skip it, but `*ByText` queries still see it.
 - **Follow-up (done):** Overlay has `aria-hidden="true"`; regex in `errors.test.tsx` has the `u` flag. 9 tests green, coverage 91.1 % / 84.5 % / 95.5 % / 90.9 %; lint, types, format and build clean.
 - **TODO:** Loading-state test through `getByRole('status')` not written (optional); commit the tests and the live region; E2E scope and structure.
+
+## 2026-12-21 — Deploy to Netlify
+
+- **Did:** Student deployed the app to https://routing-spa-ruck-morty.netlify.app (build hash matches the local build of `e3b167e`). `/?page=1` returns the app. Direct visits to nested URLs (`/character/5?page=2&search=rick`, `/about`, `/some/unknown`) return Netlify's own 404 page — no SPA fallback to `index.html` is configured yet.
+- **Options considered:** SPA fallback for Netlify: a `_redirects` file in `public/` (copied into `dist/` by Vite) vs a `netlify.toml` in the repo root with a `[[redirects]]` rule. Criteria: where the hosting config lives, whether it also holds build settings, whether it is copied with the build. Reading: Netlify docs → "Redirects and rewrites" (SPA rewrite with status 200).
+- **Decision & justification:** `public/_redirects` — "It is the simplest way, and Vite copies it to dist. The build settings stay in the Netlify interface."
+- **Concepts explained:** Client-side routes exist only in the browser; the server has a file only for `/`, so a reload on a nested URL asks the server for a file that does not exist. A rewrite with status 200 serves `index.html` for every path and lets React Router pick the route; the app's own 404 page then handles unknown paths.
+- **Follow-up:** Student added `public/_redirects` (`/*  /index.html  200`); `pnpm build` copies it into `dist/`. Not committed or redeployed yet — the live site still returns Netlify's 404 on nested URLs.
+- **TODO:** Commit and push `public/_redirects`, redeploy, re-check direct visits to nested URLs; add the link to the PR description.
