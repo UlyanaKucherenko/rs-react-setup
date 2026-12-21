@@ -337,4 +337,38 @@
 - **Decision & justification:** `public/_redirects` — "It is the simplest way, and Vite copies it to dist. The build settings stay in the Netlify interface."
 - **Concepts explained:** Client-side routes exist only in the browser; the server has a file only for `/`, so a reload on a nested URL asks the server for a file that does not exist. A rewrite with status 200 serves `index.html` for every path and lets React Router pick the route; the app's own 404 page then handles unknown paths.
 - **Follow-up:** Student added `public/_redirects` (`/*  /index.html  200`); `pnpm build` copies it into `dist/`. Not committed or redeployed yet — the live site still returns Netlify's 404 on nested URLs.
-- **TODO:** Commit and push `public/_redirects`, redeploy, re-check direct visits to nested URLs; add the link to the PR description.
+- **Follow-up (deployed):** Committed in `87eeedf` and redeployed. Direct visits to `/character/5?page=2&search=rick`, `/about` and `/some/unknown` now return 200 with the app. Student explained why the rule uses 200 and not a redirect — "The address bar would show /index.html, and character/5?page=2 would be lost. React Router would get /index.html, which matches no route, so it would show my 404 page. With 200 the URL stays /character/5?page=2, and React Router opens the list on page 2 with character 5."
+- **TODO:** Add the deploy link to the PR description; E2E scope and structure.
+
+## 2026-12-21 — E2E scope
+
+- **Did:** Student chose the E2E journeys (Playwright, against `pnpm build && pnpm preview`). Not written yet.
+- **Options considered:** Journeys from the task (paginate, open/close details, search, 404) plus browser-only checks. Criteria: what jsdom unit tests cannot check (real address bar, reload / direct visit, back/forward, real API, real CSS), what is already covered by unit tests, how much a test depends on the live API. Reading: `docs/README.md` → Playwright (Getting started → Writing tests).
+- **Decision & justification:** Four journeys, each focused on what only a real browser shows —
+  - "Pagination: I check that the URL in the address bar becomes ?page=2."
+  - "Details: I check that the URL changes to /character/… after the click, and back to /?page=… with the same page after closing."
+  - "Search: I check that the URL becomes ?search=rick&page=1 after Enter, and that after a reload the field still shows "rick"."
+  - "404: I open an unknown URL directly from the server and check that the built app shows my own 404 page with the header."
+- **Concepts explained:** —
+- **TODO:** Spec structure (page-object helper vs inline locators); real API vs `page.route` mocking; also assert the visible page ("Page 2 of …") next to the URL, since the task requires the URL and the screen to match.
+
+## 2026-12-21 — E2E structure
+
+- **Did:** No code yet.
+- **Options considered:** Locators inline in each test vs a page-object helper in `e2e/`. Criteria: how many locators repeat across the four tests, how many places change if a button text changes, readability of a test without opening another file, total code for four small tests. Reading: Playwright docs → Page object models, Writing tests → Locators.
+- **Decision & justification:** Inline locators first — "I have not written any E2E tests yet, so I do not know how much will repeat. I will start with locators inside the tests, and if the same locators repeat in several tests, I will move them to a page object later."
+- **Concepts explained:** —
+- **Network in E2E:** Options: real Rick & Morty API vs intercepting requests with `page.route`. Criteria: flakiness when the API is slow, down or rate-limited, or its data changes; what the E2E test should prove; how many answers to prepare; which data the assertions rely on. Reading: Playwright docs → Mock APIs. Student chose `page.route` — "The real API sometimes fails with many requests, and my tests would fail without a bug in my code."
+- **TODO:** Write the four specs (replace the template `e2e/example.spec.ts`, which expects a "character catalog" heading); after that, look at repeated locators and decide whether to extract a page object.
+
+## 2026-12-21 — E2E tests written
+
+- **Did:** Student replaced the template spec with four specs in `e2e/`: `pagination.spec.ts` (Next → URL `page=2`, "Page 2 of 2", Morty visible), `details.spec.ts` (click Rick → `/character/1?page=1` and heading; Close → no `character` in URL, `page=1` kept, heading hidden), `search.spec.ts` (fill + Enter → `search=rick` in URL; reload → field still "rick"), `not-found.spec.ts` (`/some/unknown` shows "Page not found"). `e2e/utils.ts` holds `mockApi(page)` with `page.route('**/api/character**')` answering by URL, mock data typed with `Character` / `CharactersResponse`. `pnpm exec playwright test`: 4 passed against `pnpm build && pnpm preview`. Lint and format clean.
+- **Options considered:** Avatar requests caught by the `**/api/character**` pattern.
+- **Decision & justification:** Mock characters do not point at API avatars — "Image URLs also contain /api/character, so the route would catch them and answer with JSON instead of an image. In my mock data the characters have an empty image, so the browser does not request avatars from the API at all." (The mock `image` is `'src image'`, a relative URL to the preview server, not empty — the conclusion still holds.)
+- **Concepts explained:** `tsc -b` covers only `src` and the Vite/Vitest configs, and Playwright strips types without checking them, so `e2e/` is not type-checked by any script (a trial check of `e2e/` passed; `playwright.config.ts` would need Node types).
+- **Follow-up (fixes):** Search spec now also checks `page=1`; 404 spec checks the "RICK & MORTY" header; mock `image` is `''`; `e2e` added to `tsconfig.json` `include`, so `tsc -b` now type-checks the specs. 4 E2E and 9 unit tests green; lint, types, format and build clean.
+- **Follow-up (search reset):** Student: "No, it would not fail, because the test started on page 1. Now it starts on page 2 and checks that search goes back to page 1." Spec renamed to "resets the page on search and keeps the search after reload"; all 4 E2E green.
+- **Concepts explained (correction by the coach):** The coach's question implied that removing the hidden `page=1` field would make the new test fail. It would not: a GET form replaces the whole query string, so `page=2` is dropped, and the list loader then adds `page=1` with a redirect. The test checks the user-visible behaviour (search on page 2 → page 1), not which line produces it; the hidden field only saves one redirect.
+- **Page object (resolves the revisit of "E2E structure"):** Kept inline locators — "Only the API mock repeats, and it is already in e2e/utils.ts. Each locator is used in one test only, so a page object would not save anything. I keep the locators in the tests, so each test is easy to read."
+- **TODO:** Commit and push the E2E tests; add the deploy link and the checklist to the PR description.
