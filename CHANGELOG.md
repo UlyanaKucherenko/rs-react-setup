@@ -286,3 +286,46 @@
 - **Decision & justification:** No decision point in this step — visual styling only; behaviour follows the decisions logged earlier.
 - **Concepts explained:** —
 - **TODO:** Announce the loading text with `role="status"` — Deferred by student until the tests: "I will come back to announcing it with role="status" when I write tests."; PR into `routing`; testing strategy; unit tests; E2E; deploy.
+
+## 2026-12-21 — Pull request opened
+
+- **Did:** Student pushed the branch and opened PR #2 (`routing_UlyanaKucherenko` → `routing`, head `1a92015`). The PR is not a draft; the description is still the template (screenshot, deployment link, date and the score checklist are empty).
+- **Options considered:** —
+- **Decision & justification:** No decision point in this step — follows "Order of the remaining work" (2026-12-21).
+- **Concepts explained:** Pushing without `-u` leaves the local branch without an upstream; `git branch --set-upstream-to=origin/routing_UlyanaKucherenko` links it.
+- **TODO:** Fill the PR description (score checklist, screenshot, deployment link, date) or mark it as a draft until done; testing strategy; unit tests; E2E; deploy.
+
+## 2026-12-21 — Unit tests: what to test first
+
+- **Did:** Student chose the first unit tests (Vitest + RTL). Not written yet.
+- **Options considered:** Pure functions (`cleanSearchParam`, API functions) vs loaders (redirects, id check) vs components in isolation (`Pagination`, `SearchForm`, `CharacterDetails`) vs whole routes through `createMemoryRouter(routes)`. Criteria: what is fastest to check without rendering, what checks user-visible behaviour, what only E2E can check (real build, real browser, reload), what adds the most coverage. Reading: `docs/README.md` → Vitest / RTL.
+- **Decision & justification:** Four behaviour tests through the router —
+  - "Menu: "About" opens the About page, "Characters" opens the list. This is the main thing in a routing app."
+  - "Search: if nothing is found, the list shows "Nothing found". This checks the 404 from the API, which I handle on my own."
+  - "Pagination: on the first page "Prev" is disabled, and "Next" goes to page 2. The task asks to test pagination."
+  - "Details: /character/1 shows the character, and /character/abc shows "Character not found". The task asks to test the detail view."
+- **Concepts explained:** —
+- **Network mocking (resolves the deferral of 2026-12-20):** Options: stub `fetch` with per-test / per-URL answers vs `vi.mock` of `src/api` vs MSW. Criteria: whether the own 404 handling in `getCharacters` runs, setup per test, new dependency, readability of what the "server" returned. Student chose stubbing `fetch` — "Then my own code in getCharacters still runs, including the 404 check, so the test really checks it. Each test sets its own server answer at the start, so it is easy to see what the "server" returned. No new dependency is needed."
+- **TODO:** Write the four tests; check coverage with `pnpm coverage`.
+
+## 2026-12-21 — Unit tests written
+
+- **Did:** Student moved the smoke test to `src/test/` and wrote 7 router-level tests in three files (`router.test.tsx`: header, menu → About, menu → Characters, search with no results; `pagination.test.tsx`: Prev disabled, Next → page 2; `characterDetails.test.tsx`: `/character/1` shows the character, `/character/abc` shows "Character not found"). Shared helpers in `src/test/utils.tsx`: `renderAt(path)` with `createMemoryRouter(routes)`, `setupMockServer()` stubbing `fetch` in `beforeEach` and restoring it in `afterEach`. All green; coverage 85.6 % statements / 82.1 % branches / 86.4 % functions / 85.2 % lines (thresholds met). Lint, types, format clean.
+- **Options considered:** For the details test: answer `fetch` by call order (`mockResolvedValueOnce`) vs by URL.
+- **Decision & justification:** By URL — "On /character/1 both loaders run, because the details route is inside the list route. So fetch is called for the list and for /character/1, and the order is not fixed. Without page there is also a redirect, so it can be called more times. That is why my mock answers by URL, not by the order of calls."
+- **Revised:** The earlier plan was a separate server answer set in each test; the student replaced it with one shared mock that answers by URL (list page 1, page 2, character 1, 404 for `name=abc`). Tests open `/character/1?page=1` to skip the page redirect.
+- **Concepts explained:** Nested route loaders run in parallel on one navigation; a redirect starts a new navigation and new loader calls.
+- **Follow-up (error path):** Student plans to override `fetch` inside one test with a mock that always returns 500 — "After the test, all mocks are removed, and the next test gets the normal mock again. So only this test has a broken server."
+- **Follow-up (error tests written):** `src/test/errors.test.tsx` — a server returning 500 shows the `alert` with "Could not load the characters" and "Request failed: 500" while the header stays; an unknown address shows "Page not found" with the header. 9 tests green; coverage 91.1 % statements / 85.7 % branches / 95.5 % functions / 90.9 % lines. One lint warning: the regex in the error test has no `u` flag.
+- **TODO:** Add the `u` flag to the regex in `errors.test.tsx`; `role="status"` on the loading indicator (deferred); commit the tests; E2E scope and structure.
+
+## 2026-12-21 — Announcing the loading state
+
+- **Did:** Student added an always-present, visually hidden `<output>` (implicit role `status`) next to the details `Outlet` in `CharacterList`; its text becomes "Loading character…" while the details loader runs. Added a `.visuallyHidden` class. The visible spinner overlay is unchanged.
+- **Options considered:** Leave the indicator as plain visible text vs make it a `role="status"` live region. Criteria: whether a screen-reader user learns that something happens after clicking a character, finding the indicator in tests by role, how much code changes.
+- **Decision & justification:** Live region (resolves the deferral of 2026-12-21, "Visual polish") — "A user with a screen reader should know that the details are loading. I use <output>, which has the status role, it is always on the page and visually hidden, and only its text changes to "Loading character…""
+- **Concepts explained:** A live region announces changes only if it already exists in the page before its text changes; `<output>` has the implicit role `status` (polite announcements).
+- **Follow-up (duplicate text):** Student found that the text would be read twice and `getByText` would throw on two matches — "I add aria-hidden="true" to the overlay, because it is only visual. In tests I use getByRole('status')."
+- **Concepts explained (follow-up):** `aria-hidden` removes an element from the accessibility tree, so `*ByRole` queries skip it, but `*ByText` queries still see it.
+- **Follow-up (done):** Overlay has `aria-hidden="true"`; regex in `errors.test.tsx` has the `u` flag. 9 tests green, coverage 91.1 % / 84.5 % / 95.5 % / 90.9 %; lint, types, format and build clean.
+- **TODO:** Loading-state test through `getByRole('status')` not written (optional); commit the tests and the live region; E2E scope and structure.

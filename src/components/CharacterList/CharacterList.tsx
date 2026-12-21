@@ -40,8 +40,11 @@ export default function CharacterList() {
       </div>
       <div className={styles.details}>
         <Outlet />
+        <output className={styles.visuallyHidden}>
+          {isLoadingDetails ? 'Loading character…' : ''}
+        </output>
         {isLoadingDetails && (
-          <div className={styles.loading}>
+          <div className={styles.loading} aria-hidden="true">
             <span className={styles.spinner} />
             <span>Loading character…</span>
           </div>
