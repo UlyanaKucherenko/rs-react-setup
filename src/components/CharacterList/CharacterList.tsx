@@ -1,4 +1,4 @@
-import { NavLink, Outlet, useLoaderData, useSearchParams } from 'react-router';
+import { NavLink, Outlet, useLoaderData, useNavigation, useSearchParams } from 'react-router';
 import styles from './CharacterList.module.css';
 import type { characterListLoader } from './characterListLoader';
 
@@ -7,6 +7,10 @@ export default function CharacterList() {
   const [searchParams] = useSearchParams();
   const search = searchParams.get('search');
   const query = searchParams.toString();
+  const navigation = useNavigation();
+  const isLoadingDetails =
+    navigation.state === 'loading' &&
+    navigation.location?.pathname.startsWith('/character/') === true;
 
   return (
     <section className={styles.catalog}>
@@ -32,6 +36,12 @@ export default function CharacterList() {
       </div>
       <div className={styles.details}>
         <Outlet />
+        {isLoadingDetails && (
+          <div className={styles.loading}>
+            <span className={styles.spinner} aria-hidden="true" />
+            <span>Loading character…</span>
+          </div>
+        )}
       </div>
     </section>
   );
