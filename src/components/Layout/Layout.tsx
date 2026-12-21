@@ -4,22 +4,24 @@ import SearchForm from '../SearchForm/SearchForm';
 
 export default function Layout() {
   return (
-    <>
-      <header>
-        <h1>RICK & MORTY</h1>
+    <div className={styles.container}>
+      <header className={styles.header}>
+        <div className={styles.top}>
+          <h1 className={styles.logo}>RICK & MORTY</h1>
+          <nav className={styles.nav}>
+            <NavLink to="/" className={styles.navLink}>
+              Characters
+            </NavLink>
+            <NavLink to="/about" className={styles.navLink}>
+              About
+            </NavLink>
+          </nav>
+        </div>
         <SearchForm />
-        <nav>
-          <NavLink to="/" className={styles.navLink}>
-            List
-          </NavLink>
-          <NavLink to="/about" className={styles.navLink}>
-            About
-          </NavLink>
-        </nav>
       </header>
       <main>
         <Outlet />
       </main>
-    </>
+    </div>
   );
 }

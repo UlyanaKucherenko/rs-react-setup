@@ -1,9 +1,62 @@
 .card {
-  padding: 16px;
-  border: 1px solid black;
-  border-radius: 16px;
-  background: #fff;
   position: relative;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.image {
+  width: 100%;
+  height: auto;
+}
+
+.content {
+  padding: var(--gap);
+}
+
+.name {
+  margin-bottom: 4px;
+  font-size: 1.5rem;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  margin-bottom: var(--gap);
+}
+
+.dot {
+  width: 9px;
+  height: 9px;
+  margin-right: 6px;
+  border-radius: 50%;
+}
+
+.Alive {
+  background: var(--status-alive);
+}
+
+.Dead {
+  background: var(--status-dead);
+}
+
+.unknown {
+  background: var(--status-unknown);
+}
+
+.row dt {
+  color: var(--color-muted);
+  font-size: 0.9rem;
+}
+
+.row dd {
+  font-size: 1.1rem;
+}
+
+.notFound {
+  padding: 40px var(--gap);
+  text-align: center;
+  color: var(--color-muted);
 }
 
 .close {
@@ -16,46 +69,12 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: #fff;
-  border: 1px solid #ccc;
-  color: inherit;
+  background: var(--color-bg);
+  color: var(--color-text);
   font-size: 20px;
   line-height: 1;
-  text-decoration: none;
 }
 
 .close:hover {
-  background: #eee;
-}
-
-.image {
-  width: 100%;
-  height: auto;
-  border-radius: 12px;
-}
-
-.name {
-  margin: 12px 0;
-}
-
-.info {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 6px 16px;
-  margin: 0;
-}
-
-.info dt {
-  color: #666;
-}
-
-.info dd {
-  margin: 0;
-  font-weight: 600;
-}
-
-.notFound {
-  margin: 0;
-  padding: 24px 40px 24px 0;
-  text-align: center;
+  color: var(--color-accent);
 }

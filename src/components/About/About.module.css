@@ -1,0 +1,45 @@
+.card {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 32px;
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.title {
+  margin-bottom: 24px;
+  font-size: 2rem;
+}
+
+.label {
+  margin-bottom: 4px;
+  color: var(--color-muted);
+}
+
+.author {
+  margin-bottom: 24px;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.link {
+  display: inline-block;
+  padding: 8px 16px;
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius);
+  font-weight: 600;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+
+.link:hover {
+  background: var(--color-accent);
+  color: var(--color-bg);
+}

@@ -13,7 +13,6 @@ export default function CharacterList() {
   const isLoadingDetails =
     navigation.state === 'loading' &&
     navigation.location?.pathname.startsWith('/character/') === true;
-
   return (
     <section className={styles.catalog}>
       <div>
@@ -28,20 +27,22 @@ export default function CharacterList() {
                   className={styles.characterLink}
                 >
                   <img src={item.image} alt="" width={64} height={64} />
-                  {item.name}
+                  <span className={styles.name}>{item.name}</span>
                 </NavLink>
               </li>
             ))}
           </ul>
         ) : (
-          <p>{search ? `Nothing found for "${search}"` : 'Nothing found'}</p>
+          <p className={styles.empty}>
+            {search ? `Nothing found for "${search}"` : 'Nothing found'}
+          </p>
         )}
       </div>
       <div className={styles.details}>
         <Outlet />
         {isLoadingDetails && (
           <div className={styles.loading}>
-            <span className={styles.spinner} aria-hidden="true" />
+            <span className={styles.spinner} />
             <span>Loading character…</span>
           </div>
         )}

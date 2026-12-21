@@ -5,7 +5,6 @@ import styles from './CharacterDetails.module.css';
 export default function CharacterDetails() {
   const character = useLoaderData<typeof characterDetailsLoader>();
   const [searchParams] = useSearchParams();
-  const query = searchParams.toString();
 
   return (
     <article className={styles.card}>
@@ -18,25 +17,23 @@ export default function CharacterDetails() {
             width={300}
             height={300}
           />
-          <h3 className={styles.name}>{character.name}</h3>
-
-          <dl className={styles.info}>
-            <dt>Status</dt>
-            <dd>{character.status}</dd>
-
-            <dt>Species</dt>
-            <dd>{character.species}</dd>
-
-            <dt>Episodes</dt>
-            <dd>{character.episode.length}</dd>
-          </dl>
+          <div className={styles.content}>
+            <h3 className={styles.name}>{character.name}</h3>
+            <p className={styles.status}>
+              <span className={`${styles.dot} ${styles[character.status]}`} />
+              {character.status} - {character.species}
+            </p>
+            <dl className={styles.row}>
+              <dt>Episodes:</dt>
+              <dd>{character.episode.length}</dd>
+            </dl>
+          </div>
         </>
       ) : (
         <p className={styles.notFound}>Character not found</p>
       )}
-
       <Link
-        to={{ pathname: '/', search: query }}
+        to={{ pathname: '/', search: searchParams.toString() }}
         aria-label="Close details"
         className={styles.close}
       >

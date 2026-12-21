@@ -270,3 +270,19 @@
 - **Follow-up (same day):** Student restructured `characterListLoader` to fix everything in one redirect: invalid / missing `page` → `page=1`; `search` is trimmed, and an empty one is deleted; if `url.search` differs from the original, one `redirect`. The "page past the last one" check after the API call is unchanged. Build, tests, lint and format pass.
 - **`%20` in shared links (same day):** Coach showed that `?search=rick%20sanchez` caused one extra redirect, because `set()` re-serializes the query with `+`. Student: "There was one extra redirect, nothing broke. Now set is called only if the search really changed after trim. So rick%20sanchez stays as it is, without a redirect." The search cleanup moved to `src/components/CharacterList/cleanSearchParam.ts`. Build, tests, lint and format pass.
 - **TODO:** testing strategy; E2E; deploy.
+
+## 2026-12-21 — Order of the remaining work
+
+- **Did:** All functional features (1–7) are committed. Student planned the rest: simple visual polish first, then a pull request so it is not forgotten, then unit and E2E tests, then deploy.
+- **Options considered:** Testing strategy (what goes to Vitest/RTL vs Playwright, how the network is mocked) was offered as the next step. Reading: `docs/README.md` → Vitest / RTL / Playwright.
+- **Decision & justification:** Testing strategy: Deferred by student — styles and the PR come first; revisit right after the PR is opened.
+- **Concepts explained:** —
+- **TODO:** Styles (global reset, link colours, active card, `order: -1` on narrow screens, empty `Pagination.module.css`); PR from `routing_UlyanaKucherenko` into `routing`; unit tests (coverage thresholds 80% statements/lines); E2E; deploy with SPA fallback and the link in the PR.
+
+## 2026-12-21 — Visual polish
+
+- **Did:** Student restyled the app: a dark theme with CSS variables in `src/global.css` (colours, status colours, radius, gap), a global `:focus-visible` outline, `ul` / `a` resets; header with logo, nav ("Characters", "About") and the search form; list cards with an accent outline on the active card; details card with a coloured status dot (`styles[character.status]` maps the `'Alive' | 'Dead' | 'unknown'` union to `.Alive` / `.Dead` / `.unknown`); styled pagination, empty state and About card (`About.module.css`). The loading overlay keeps its visible "Loading character…" text (an intermediate version hid it with `aria-hidden`; after review the student removed `aria-hidden` and the unused `.visuallyHidden` class). Build, tests, lint and format pass.
+- **Options considered:** — (no design decision; resolves the style points left open on 2026-12-20).
+- **Decision & justification:** No decision point in this step — visual styling only; behaviour follows the decisions logged earlier.
+- **Concepts explained:** —
+- **TODO:** Announce the loading text with `role="status"` — Deferred by student until the tests: "I will come back to announcing it with role="status" when I write tests."; PR into `routing`; testing strategy; unit tests; E2E; deploy.
